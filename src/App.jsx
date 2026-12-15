@@ -7,6 +7,8 @@ import Logo from './Logo.jsx'
 import Musica from './Musica.jsx'
 import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
 import { desafioAgora } from './desafios.js'
+import Countdown from './Contagem.jsx'
+import Entrada from './Entrada.jsx'
 import { processarFila } from './store.js'
 import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
@@ -169,43 +171,6 @@ export default function App() {
           <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES.foto}</svg>
         </button>
       </nav>
-    </div>
-  )
-}
-
-function Entrada({ onEnter }) {
-  const [v, setV] = useState('')
-  const submit = (e) => {
-    e.preventDefault()
-    if (v.trim()) onEnter(v.trim())
-  }
-  return (
-    <form className="entrada" onSubmit={submit}>
-      <div className="kicker">31.12 · 23:59</div>
-      <Logo height={170} />
-      <p>Como te chamas?</p>
-      <input autoFocus maxLength={40} placeholder="O teu nome" value={v} onChange={(e) => setV(e.target.value)} />
-      <button className="cta" disabled={!v.trim()}>Entrar na festa</button>
-    </form>
-  )
-}
-
-function Countdown() {
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  const diff = new Date(2027, 0, 1).getTime() - now
-  if (diff <= 0) return <div className="contagem festa">Feliz 2027!</div>
-  const d = Math.floor(diff / 864e5)
-  const h = String(Math.floor(diff / 36e5) % 24).padStart(2, '0')
-  const m = String(Math.floor(diff / 6e4) % 60).padStart(2, '0')
-  const s = String(Math.floor(diff / 1e3) % 60).padStart(2, '0')
-  return (
-    <div className="contagem">
-      <small>Faltam</small>
-      <b>{d > 0 && <>{d}d </>}{h}:{m}:{s}</b>
     </div>
   )
 }
