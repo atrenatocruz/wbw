@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Lista from './Lista.jsx'
+import Foto from './Foto.jsx'
 
 const TABS = [
   { id: 'lista', label: 'Lista', icon: '🍾' },
@@ -23,7 +24,7 @@ export default function App() {
         </button>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : <EmBreve />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto /> : <EmBreve />}
       </main>
       <nav className="tabs">
         {TABS.map((t) => (

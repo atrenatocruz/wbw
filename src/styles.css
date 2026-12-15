@@ -69,3 +69,13 @@ input:focus { border-color: var(--pink); }
 .confetti i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
 @keyframes fall { to { top: 110%; transform: rotate(720deg); } }
 @keyframes pop { from { transform: scale(.9); opacity: 0; } }
+
+.foto { width: 100%; height: auto; border-radius: 16px; display: block; }
+.foto.hidden { display: none; }
+.foto-vazia { aspect-ratio: 4 / 5; border: 2px dashed #3a2556; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
+.foto-vazia span { font-size: 48px; }
+.foto-acoes { display: flex; gap: 8px; margin-top: 12px; }
+.foto-acoes > * { flex: 1; text-align: center; }
+.ghost { background: none; color: var(--text); border: 1px solid #3a2556; border-radius: 999px; padding: 12px 18px; font-weight: 600; cursor: pointer; }
+.cta.pink { background: var(--pink); color: #fff; }
+label.cta { cursor: pointer; }
