@@ -110,3 +110,26 @@ create policy "ler musicas" on public.musicas for select using (true);
 grant select on public.musicas to anon, authenticated;
 grant select, insert on public.musicas to service_role;
 alter publication supabase_realtime add table public.musicas;
+
+-- Votação ao vivo ("Quem é mais provável"): a ronda mais recente é a atual
+create table public.votacoes (
+  id uuid primary key default gen_random_uuid(),
+  pergunta text not null check (char_length(pergunta) <= 200),
+  created_at timestamptz not null default now()
+);
+create table public.votos (
+  votacao_id uuid not null references public.votacoes(id) on delete cascade,
+  eleitor text not null check (char_length(eleitor) <= 40),
+  alvo text not null check (char_length(alvo) <= 40),
+  primary key (votacao_id, eleitor)
+);
+alter table public.votacoes enable row level security;
+alter table public.votos enable row level security;
+create policy "ler votacoes" on public.votacoes for select using (true);
+create policy "nova votacao" on public.votacoes for insert with check (true);
+create policy "ler votos" on public.votos for select using (true);
+create policy "votar" on public.votos for insert with check (true);
+create policy "mudar voto" on public.votos for update using (true) with check (true);
+grant select, insert on public.votacoes to anon, authenticated;
+grant select, insert, update on public.votos to anon, authenticated;
+alter publication supabase_realtime add table public.votacoes, public.votos;

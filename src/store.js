@@ -131,3 +131,20 @@ export async function listMusicas() {
   if (error) throw error
   return data
 }
+
+// Votação ao vivo: a ronda mais recente é a atual
+export async function votacaoAtual() {
+  const { data } = await sb.from('votacoes').select('*').order('created_at', { ascending: false }).limit(1)
+  const v = data?.[0]
+  if (!v) return null
+  const { data: votos } = await sb.from('votos').select('eleitor, alvo').eq('votacao_id', v.id)
+  return { ...v, votos: votos || [] }
+}
+export async function novaVotacao(pergunta) {
+  const { error } = await sb.from('votacoes').insert({ pergunta })
+  if (error) throw error
+}
+export async function votar(votacao_id, eleitor, alvo) {
+  const { error } = await sb.from('votos').upsert({ votacao_id, eleitor, alvo })
+  if (error) throw error
+}

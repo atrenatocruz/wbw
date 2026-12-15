@@ -116,4 +116,16 @@ export const JOGOS = [
       'Quem repetir, hesitar ou falhar, bebe.',
     ],
   },
+  {
+    nome: 'Mímica',
+    icon: '🎭',
+    precisa: 'O telemóvel',
+    resumo: 'Equipas, 60 segundos, sem falar.',
+    regras: [
+      'Dividam-se em duas equipas.',
+      'Uma pessoa vê a palavra no telemóvel e faz mímica, sem falar.',
+      'A equipa tem 60 segundos para adivinhar o máximo de palavras.',
+      'Depois passa à outra equipa. Quem perder bebe!',
+    ],
+  },
 ]

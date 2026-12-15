@@ -23,16 +23,43 @@ const TABS = [
   { id: 'jogos', label: 'Jogos' },
 ]
 
+// Encolhe o menu quando desces e volta a abrir quando sobes
+function useMenuMini(tab) {
+  const [mini, setMini] = useState(false)
+  useEffect(() => {
+    setMini(false)
+    let ultimo = window.scrollY
+    let pedido = 0
+    const ver = () => {
+      pedido = 0
+      const y = window.scrollY
+      const fim = y + window.innerHeight >= document.documentElement.scrollHeight - 4
+      if (y < 60) setMini(false)
+      else if (y - ultimo > 6 && !fim) setMini(true)
+      else if (ultimo - y > 6) setMini(false)
+      ultimo = y
+    }
+    const onScroll = () => { if (!pedido) pedido = requestAnimationFrame(ver) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(pedido) }
+  }, [tab])
+  return mini
+}
+
 export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
   const [tab, setTab] = useState('lista')
   const [disparo, setDisparo] = useState(0)
   const som = useSpotify()
+  const mini = useMenuMini(tab)
+  const [aberto, setAberto] = useState(false) // tocar na ilha volta a abrir o menu
+  useEffect(() => setAberto(false), [mini, tab])
+  const encolhido = mini && !aberto && tab !== 'foto'
 
   if (!name) return <Entrada onEnter={(n) => { localStorage.setItem('wbw-name', n); setName(n) }} />
 
   return (
-    <div className="app">
+    <div className={`app ${encolhido ? 'mini' : ''}`}>
       <header className="top">
         <Logo height={56} />
         <div className="top-r">
@@ -46,8 +73,8 @@ export default function App() {
         {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
       </main>
       {tab !== 'musica' && tab !== 'foto' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
-      <nav className="tabs">
-        <div className="tabs-pilula">
+      <nav className={`tabs ${encolhido ? 'mini' : ''}`}>
+        <div className="tabs-pilula" onClickCapture={(e) => { if (encolhido) { e.stopPropagation(); setAberto(true) } }}>
           {TABS.map((t) => (
             <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES[t.id]}</svg>

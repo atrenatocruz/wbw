@@ -258,3 +258,50 @@ label.cta { cursor: pointer; }
 .lista-completa { flex: 1; min-height: 0; overflow-y: auto; margin: 12px 0; }
 .faixa-n { width: 22px; flex: none; text-align: right; color: var(--muted); font-size: 13px; }
 .abrir-spotify { display: block; text-align: center; text-decoration: none; }
+
+.votacao-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 4px; }
+.votacao-pergunta { font-family: 'Bungee', sans-serif; font-size: 24px; line-height: 1.2; color: var(--lime); text-align: center; margin: 8px 0 18px; }
+.votacao-dica { text-align: center; color: var(--muted); font-size: 14px; margin: 10px 0; }
+.votacao-res { display: flex; flex-direction: column; gap: 6px; }
+.votacao-linha { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: var(--card); overflow: hidden; }
+.votacao-linha i { position: absolute; inset: 0 auto 0 0; background: #3a1640; transition: width .5s ease-out; }
+.votacao-linha.lider i { background: linear-gradient(90deg, rgba(255, 62, 165, .55), rgba(255, 62, 165, .25)); }
+.votacao-linha span, .votacao-linha b { position: relative; }
+.votacao-nomes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.votacao-nomes button { background: var(--card); color: var(--text); border: 1px solid #3a2556; border-radius: 999px; padding: 10px 16px; font-size: 15px; }
+.votacao-nomes button.on { border-color: var(--pink); background: #3a1640; box-shadow: 0 0 12px rgba(255, 62, 165, .4); }
+.votacao-nomes button:active { transform: scale(.94); }
+.mimica-placar { flex: 1; display: flex; justify-content: flex-end; gap: 8px; }
+.mimica-placar span { padding: 6px 12px; border-radius: 999px; border: 1px solid #3a2556; font-size: 14px; color: var(--muted); }
+.mimica-placar span.on { border-color: var(--c); color: var(--text); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 40%, transparent); }
+.mimica-placar b { color: var(--c); margin-left: 4px; }
+.mimica-centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 0 12px; }
+.mimica-vez { color: var(--muted); font-size: 16px; }
+.mimica-equipa { font-family: 'Bungee', sans-serif; font-size: 56px; color: var(--eq); line-height: 1; }
+.mimica-tempo { align-self: center; margin-top: 16px; font-family: 'Bungee', sans-serif; font-size: 44px; color: var(--eq); }
+.mimica-tempo.pouco { color: #ff4d4d; animation: pop .5s ease-in-out infinite alternate; }
+.mimica-palavra { font-family: 'Bungee', sans-serif; font-size: 38px; line-height: 1.15; color: var(--text); animation: virar .35s ease-out; }
+.ghost-cta { background: var(--card); color: var(--text); border: 1px solid #3a2556; }
+
+/* Menu em mini ilha quando fazes scroll para baixo */
+.tabs { transition: width .55s cubic-bezier(.34, 1.3, .5, 1), gap .4s ease; }
+.tabs-pilula { transition: padding .4s ease, gap .4s ease, box-shadow .4s ease; }
+.tabs-pilula button { flex: 1 1 0; overflow: hidden; transition: flex-grow .5s cubic-bezier(.34, 1.3, .5, 1), padding .4s ease, opacity .25s ease, height .45s cubic-bezier(.34, 1.3, .5, 1), background .2s ease, color .2s ease; }
+.tabs-pilula button span { max-height: 16px; transition: opacity .2s ease, max-height .4s ease; }
+.tabs .bola { transition: width .5s cubic-bezier(.34, 1.3, .5, 1), height .5s cubic-bezier(.34, 1.3, .5, 1), opacity .25s ease, transform .4s ease, background .2s ease, box-shadow .3s ease; }
+.tabs.mini { width: 58px; gap: 0; }
+.tabs.mini .tabs-pilula { padding: 4px; gap: 0; box-shadow: 0 6px 24px rgba(0, 0, 0, .55), 0 0 14px rgba(198, 255, 61, .25); cursor: pointer; }
+.tabs.mini .tabs-pilula button { height: 48px; }
+.tabs.mini .tabs-pilula button:not(.on) { flex-grow: 0; padding: 0; opacity: 0; pointer-events: none; }
+.tabs.mini .tabs-pilula button.on { padding: 0; background: none; animation: ilha .5s cubic-bezier(.34, 1.3, .5, 1); }
+.tabs.mini .tabs-pilula button span { opacity: 0; max-height: 0; }
+.tabs.mini .bola { width: 0; height: 0; padding: 0; margin: 0; opacity: 0; transform: scale(.3); pointer-events: none; }
+@keyframes ilha { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+
+/* "A tocar agora" vira um disco a rodar por cima da ilha */
+.barra-agora { transition: bottom .5s cubic-bezier(.34, 1.3, .5, 1), width .55s cubic-bezier(.34, 1.3, .5, 1), padding .4s ease, border-radius .4s ease; }
+.barra-agora-txt, .barra-agora .eq, .barra-agora-prog { transition: opacity .2s ease; }
+.app.mini .barra-agora { width: 58px; padding: 4px; gap: 0; border-radius: 50%; bottom: calc(16px + 58px + 10px + env(safe-area-inset-bottom)); }
+.app.mini .barra-agora img { width: 48px; height: 48px; border-radius: 50%; animation: disco 4s linear infinite; }
+.app.mini .barra-agora-txt, .app.mini .barra-agora .eq, .app.mini .barra-agora-prog { opacity: 0; width: 0; flex: 0; overflow: hidden; }
+@keyframes disco { to { transform: rotate(360deg); } }

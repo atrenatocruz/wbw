@@ -4,6 +4,9 @@ import { CARTAS } from './cartas.js'
 import { Confetti } from './Lista.jsx'
 import Baralho from './Baralho.jsx'
 import Roleta from './Roleta.jsx'
+import Votacao from './Votacao.jsx'
+import Mimica from './Mimica.jsx'
+import { online } from './store.js'
 
 const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
 const temCartas = (g) => Boolean(CARTAS[g.nome]) || g.nome === 'Verdade ou consequência'
@@ -15,6 +18,8 @@ export default function Jogos({ name }) {
   const [festa, setFesta] = useState(0)
   const [baralho, setBaralho] = useState(null)
   const [roleta, setRoleta] = useState(false)
+  const [votacao, setVotacao] = useState(false)
+  const [mimica, setMimica] = useState(false)
 
   // Slot machine: troca de jogo cada vez mais devagar até parar
   const sortear = () => {
@@ -80,6 +85,7 @@ export default function Jogos({ name }) {
                 <small>{g.resumo}</small>
               </span>
               {temCartas(g) && <span className="jogo-tag">🃏 cartas</span>}
+              {g.nome === 'Mímica' && <span className="jogo-tag">⏱️ app</span>}
               <span className="seta">{aberto === i ? '−' : '+'}</span>
             </button>
             {aberto === i && (
@@ -88,6 +94,12 @@ export default function Jogos({ name }) {
                 <ol>{g.regras.map((r) => <li key={r}>{r}</li>)}</ol>
                 {temCartas(g) && (
                   <button className="cta jogar-cartas" onClick={() => setBaralho(g)}>🃏 Jogar com cartas</button>
+                )}
+                {g.nome === 'Quem é mais provável' && online && (
+                  <button className="cta pink jogar-cartas" onClick={() => setVotacao(true)}>🗳️ Votar ao vivo</button>
+                )}
+                {g.nome === 'Mímica' && (
+                  <button className="cta jogar-cartas" onClick={() => setMimica(true)}>🎭 Jogar</button>
                 )}
               </div>
             )}
@@ -98,6 +110,8 @@ export default function Jogos({ name }) {
 
       {baralho && <Baralho jogo={baralho} onClose={() => setBaralho(null)} />}
       {roleta && <Roleta name={name} onClose={() => setRoleta(false)} />}
+      {votacao && <Votacao name={name} onClose={() => setVotacao(false)} />}
+      {mimica && <Mimica onClose={() => setMimica(false)} />}
     </section>
   )
 }
