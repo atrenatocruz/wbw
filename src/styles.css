@@ -62,8 +62,6 @@ input:focus { border-color: var(--pink); }
 .entrada h1 { font-size: 48px; margin-bottom: 16px; }
 .entrada p { color: var(--muted); margin: 0; }
 
-.embreve { text-align: center; padding-top: 20vh; color: var(--muted); }
-.embreve .big { font-size: 64px; }
 
 .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .confetti i { position: absolute; top: -10px; width: 8px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
@@ -79,3 +77,36 @@ input:focus { border-color: var(--pink); }
 .ghost { background: none; color: var(--text); border: 1px solid #3a2556; border-radius: 999px; padding: 12px 18px; font-weight: 600; cursor: pointer; }
 .cta.pink { background: var(--pink); color: #fff; }
 label.cta { cursor: pointer; }
+
+.slot { height: 96px; border: 3px solid var(--pink); border-radius: 20px; background: var(--card); display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 16px; overflow: hidden; }
+.slot.rodar { border-color: var(--violet); }
+.slot.rodar .slot-nome, .slot.rodar .slot-icon { animation: tick .08s linear infinite; }
+.slot.saiu { border-color: var(--lime); animation: pop .35s ease-out; }
+.slot-icon { font-size: 40px; }
+.slot-nome { font-family: 'Bungee', sans-serif; font-size: 20px; color: var(--lime); line-height: 1.1; }
+.sortear { width: 100%; margin: 12px 0 20px; font-size: 17px; padding: 14px; }
+@keyframes tick { 50% { transform: translateY(-4px); } }
+
+.jogo { background: var(--card); border: 1px solid #3a2556; border-radius: 16px; margin-bottom: 8px; }
+.jogo.aberto { border-color: var(--lime); }
+.jogo-top { width: 100%; display: flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--text); padding: 12px; text-align: left; }
+.jogo-icon { font-size: 28px; }
+.jogo-txt { flex: 1; display: flex; flex-direction: column; }
+.jogo-txt small { color: var(--muted); font-size: 13px; }
+.seta { color: var(--pink); font-size: 24px; }
+.jogo-regras { padding: 0 14px 12px; font-size: 15px; }
+.jogo-regras ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.precisa { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+.precisa b { color: var(--lime); }
+
+.enviar { display: block; text-align: center; margin-bottom: 16px; }
+.tl { border-left: 3px solid var(--violet); margin-left: 6px; padding-left: 16px; }
+.tl-grupo { position: relative; }
+.tl-hora { font-family: 'Bungee', sans-serif; font-weight: 400; color: var(--lime); font-size: 16px; margin: 20px 0 8px; position: relative; }
+.tl-hora::before { content: ''; position: absolute; left: -26px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--pink); border: 3px solid var(--bg); }
+.tl-foto { margin: 0 0 12px; background: var(--card); border-radius: 16px; overflow: hidden; }
+.tl-foto img { width: 100%; display: block; }
+.tl-foto figcaption { display: flex; align-items: center; gap: 4px; padding: 8px 12px; font-size: 14px; color: var(--muted); }
+.tl-foto figcaption b { color: var(--text); }
+.tl-foto .x { margin-left: auto; }
+.enviar-tl { width: 100%; margin-top: 8px; }

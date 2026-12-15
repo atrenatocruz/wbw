@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
 import { drawFramed, loadImage } from './frame.js'
+import { addPhoto, online } from './store.js'
 
-export default function Foto() {
+export default function Foto({ name }) {
   const canvas = useRef(null)
   const [pronta, setPronta] = useState(false)
   const [erro, setErro] = useState('')
+  const [envio, setEnvio] = useState('') // '', 'a enviar', 'enviada'
 
   const escolher = async (e) => {
     const file = e.target.files?.[0]
@@ -14,6 +16,7 @@ export default function Foto() {
       await drawFramed(canvas.current, await loadImage(file))
       setPronta(true)
       setErro('')
+      setEnvio('')
     } catch {
       setErro('Não deu para abrir essa foto. Tenta outra.')
     }
@@ -37,6 +40,17 @@ export default function Foto() {
     const f = await file()
     if (navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(() => {})
     else guardar()
+  }
+
+  const timeline = async () => {
+    setEnvio('a enviar')
+    try {
+      await addPhoto(await blob(), name, new Date())
+      setEnvio('enviada')
+    } catch {
+      setEnvio('')
+      setErro('Não deu para enviar. Tenta outra vez.')
+    }
   }
 
   return (
@@ -68,6 +82,11 @@ export default function Foto() {
           {podePartilhar && <button className="cta pink" onClick={partilhar}>Partilhar</button>}
           <button className="ghost" onClick={guardar}>Guardar</button>
         </div>
+      )}
+      {pronta && online && (
+        <button className="cta enviar-tl" onClick={timeline} disabled={envio !== ''}>
+          {envio === 'a enviar' ? 'A enviar…' : envio === 'enviada' ? '✅ Está na timeline' : '🎞️ Pôr na timeline'}
+        </button>
       )}
       {erro && <p className="erro">{erro}</p>}
     </section>

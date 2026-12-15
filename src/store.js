@@ -32,11 +32,36 @@ export async function removeItem(id) {
   if (error) throw error
 }
 
-export function subscribe(onChange) {
+export function subscribe(onChange, table = 'items') {
   if (!sb) return () => {}
   const ch = sb
-    .channel('items')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, onChange)
+    .channel(table)
+    .on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
     .subscribe()
   return () => sb.removeChannel(ch)
+}
+
+// Fotos da timeline (só funciona com Supabase)
+export async function listPhotos() {
+  const { data, error } = await sb.from('photos').select('*').order('taken_at')
+  if (error) throw error
+  return data
+}
+
+export function photoUrl(path) {
+  return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl
+}
+
+export async function addPhoto(blob, name, takenAt) {
+  const path = `${crypto.randomUUID()}.jpg`
+  const up = await sb.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg' })
+  if (up.error) throw up.error
+  const { error } = await sb.from('photos').insert({ name, path, taken_at: takenAt.toISOString() })
+  if (error) throw error
+}
+
+export async function removePhoto(row) {
+  await sb.storage.from('fotos').remove([row.path])
+  const { error } = await sb.from('photos').delete().eq('id', row.id)
+  if (error) throw error
 }

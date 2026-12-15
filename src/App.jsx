@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Lista from './Lista.jsx'
 import Foto from './Foto.jsx'
+import Jogos from './Jogos.jsx'
+import Timeline from './Timeline.jsx'
 
 const TABS = [
   { id: 'lista', label: 'Lista', icon: '🍾' },
@@ -24,7 +26,7 @@ export default function App() {
         </button>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto /> : <EmBreve />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} /> : tab === 'jogos' ? <Jogos /> : <Timeline name={name} />}
       </main>
       <nav className="tabs">
         {TABS.map((t) => (
@@ -68,14 +70,4 @@ function Countdown() {
   const m = Math.floor(diff / 6e4) % 60
   const s = Math.floor(diff / 1e3) % 60
   return <div className="kicker">Faltam {d}d {h}h {m}m {s}s</div>
-}
-
-function EmBreve() {
-  return (
-    <div className="embreve">
-      <div className="big">👀</div>
-      <h2>Em breve</h2>
-      <p>Ainda estamos a preparar isto.</p>
-    </div>
-  )
 }
