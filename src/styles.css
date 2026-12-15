@@ -568,3 +568,7 @@ body::after { display: none; }
 .entrada-coisas { flex-wrap: nowrap; gap: 6px; }
 .entrada-coisas span { padding: 5px 9px 5px 6px; font-size: 12px; gap: 4px; }
 .entrada-coisas .emoji3d { width: 18px; height: 18px; }
+
+/* Sem zoom com os dedos nem "elástico" que mostra o fundo a desalinhar */
+html { touch-action: pan-x pan-y; overscroll-behavior: none; background: var(--bg); }
+body { overscroll-behavior: none; }
