@@ -82,3 +82,10 @@ export async function toggleReaction(photoId, name, emoji, on) {
   const { error } = await q
   if (error) throw error
 }
+
+// Nomes de quem já usou a app (lista e fotos), para a roleta
+export async function listNames() {
+  if (!sb) return []
+  const [a, b] = await Promise.all([sb.from('items').select('name'), sb.from('photos').select('name')])
+  return [...(a.data || []), ...(b.data || [])].map((r) => r.name)
+}

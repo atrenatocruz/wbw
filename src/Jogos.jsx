@@ -1,10 +1,20 @@
 import { useState } from 'react'
 import { JOGOS } from './jogos.js'
+import { CARTAS } from './cartas.js'
+import { Confetti } from './Lista.jsx'
+import Baralho from './Baralho.jsx'
+import Roleta from './Roleta.jsx'
 
-export default function Jogos() {
+const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const temCartas = (g) => Boolean(CARTAS[g.nome]) || g.nome === 'Verdade ou consequência'
+
+export default function Jogos({ name }) {
   const [aberto, setAberto] = useState(null)
   const [slot, setSlot] = useState(null)
   const [a_rodar, setARodar] = useState(false)
+  const [festa, setFesta] = useState(0)
+  const [baralho, setBaralho] = useState(null)
+  const [roleta, setRoleta] = useState(false)
 
   // Slot machine: troca de jogo cada vez mais devagar até parar
   const sortear = () => {
@@ -19,6 +29,7 @@ export default function Jogos() {
       if (i >= passos) {
         setARodar(false)
         setAberto(final)
+        setFesta(Date.now())
         setTimeout(() => document.getElementById(`jogo-${final}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400)
         return
       }
@@ -36,6 +47,7 @@ export default function Jogos() {
       <p className="sub">Não sabem o que jogar? Deixa a sorte escolher.</p>
 
       <div className={`slot ${a_rodar ? 'rodar' : ''} ${j && !a_rodar ? 'saiu' : ''}`}>
+        <i className="slot-luzes" aria-hidden="true" />
         {j ? (
           <>
             <span className="slot-icon">{j.icon}</span>
@@ -45,31 +57,47 @@ export default function Jogos() {
           <span className="slot-nome">🎰 ? ? ?</span>
         )}
       </div>
-      <button className="cta sortear" onClick={sortear} disabled={a_rodar}>
-        {a_rodar ? 'A sortear…' : '🎲 Sortear jogo'}
-      </button>
+      <div className="jogos-botoes">
+        <button className="cta" onClick={sortear} disabled={a_rodar}>
+          {a_rodar ? 'A sortear…' : '🎲 Sortear jogo'}
+        </button>
+        <button className="cta pink" onClick={() => setRoleta(true)}>🎡 Roleta</button>
+      </div>
+      {festa > 0 && <Confetti key={festa} />}
 
       <div className="jogos">
         {JOGOS.map((g, i) => (
-          <div key={g.nome} id={`jogo-${i}`} className={`jogo ${aberto === i ? 'aberto' : ''}`}>
+          <div
+            key={g.nome}
+            id={`jogo-${i}`}
+            className={`jogo ${aberto === i ? 'aberto' : ''}`}
+            style={{ '--cor': CORES[i % CORES.length], animationDelay: `${i * 40}ms` }}
+          >
             <button className="jogo-top" onClick={() => setAberto(aberto === i ? null : i)}>
               <span className="jogo-icon">{g.icon}</span>
               <span className="jogo-txt">
                 <b>{g.nome}</b>
                 <small>{g.resumo}</small>
               </span>
+              {temCartas(g) && <span className="jogo-tag">🃏 cartas</span>}
               <span className="seta">{aberto === i ? '−' : '+'}</span>
             </button>
             {aberto === i && (
               <div className="jogo-regras">
                 <p className="precisa">Precisas de: <b>{g.precisa}</b></p>
                 <ol>{g.regras.map((r) => <li key={r}>{r}</li>)}</ol>
+                {temCartas(g) && (
+                  <button className="cta jogar-cartas" onClick={() => setBaralho(g)}>🃏 Jogar com cartas</button>
+                )}
               </div>
             )}
           </div>
         ))}
       </div>
       <p className="offline">Bebam com cabeça. Água também conta 💧</p>
+
+      {baralho && <Baralho jogo={baralho} onClose={() => setBaralho(null)} />}
+      {roleta && <Roleta name={name} onClose={() => setRoleta(false)} />}
     </section>
   )
 }

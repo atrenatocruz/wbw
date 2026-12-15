@@ -38,7 +38,7 @@ export default function App() {
         </div>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos /> : <Timeline name={name} />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos name={name} /> : <Timeline name={name} />}
       </main>
       <nav className="tabs">
         <div className="tabs-pilula">

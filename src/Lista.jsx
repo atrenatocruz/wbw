@@ -97,7 +97,7 @@ export default function Lista({ name }) {
 }
 
 const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
-function Confetti() {
+export function Confetti() {
   return (
     <div className="confetti" aria-hidden="true">
       {Array.from({ length: 60 }, (_, i) => (
