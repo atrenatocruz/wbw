@@ -570,5 +570,8 @@ body::after { display: none; }
 .entrada-coisas .emoji3d { width: 18px; height: 18px; }
 
 /* Sem zoom com os dedos nem "elástico" que mostra o fundo a desalinhar */
-html { touch-action: pan-x pan-y; overscroll-behavior: none; background: var(--bg); }
+html { touch-action: pan-x pan-y; overscroll-behavior: none; }
 body { overscroll-behavior: none; }
+
+/* Posts como cartões */
+.post { margin: 0; border: var(--borda); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); }
