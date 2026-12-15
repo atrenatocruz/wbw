@@ -65,3 +65,20 @@ export async function removePhoto(row) {
   const { error } = await sb.from('photos').delete().eq('id', row.id)
   if (error) throw error
 }
+
+// Reações às fotos
+export const EMOJIS = ['🔥', '😂', '❤️', '🥳']
+
+export async function listReactions() {
+  const { data, error } = await sb.from('reactions').select('photo_id, name, emoji')
+  if (error) throw error
+  return data
+}
+
+export async function toggleReaction(photoId, name, emoji, on) {
+  const q = on
+    ? sb.from('reactions').insert({ photo_id: photoId, name, emoji })
+    : sb.from('reactions').delete().match({ photo_id: photoId, name, emoji })
+  const { error } = await q
+  if (error) throw error
+}

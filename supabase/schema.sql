@@ -44,3 +44,19 @@ create policy "apagar fotos storage" on storage.objects for delete using (bucket
 -- Projetos novos não dão acesso automático às tabelas
 grant select, insert, delete on public.items to anon, authenticated;
 grant select, insert, delete on public.photos to anon, authenticated;
+
+-- Reações às fotos da timeline
+create table public.reactions (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  photo_id uuid not null references public.photos(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 40),
+  emoji text not null check (emoji in ('🔥','😂','❤️','🥳')),
+  unique (photo_id, name, emoji)
+);
+alter table public.reactions enable row level security;
+create policy "ler reacoes" on public.reactions for select using (true);
+create policy "adicionar reacoes" on public.reactions for insert with check (true);
+create policy "apagar reacoes" on public.reactions for delete using (true);
+grant select, insert, delete on public.reactions to anon, authenticated;
+alter publication supabase_realtime add table public.reactions;
