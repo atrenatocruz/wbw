@@ -1,27 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import exifr from 'exifr/dist/lite.esm.js'
-import { EMOJIS, addPhoto, listPhotos, listReactions, online, photoUrl, removePhoto, subscribe, toggleReaction } from './store.js'
-import { loadImage } from './frame.js'
-
-// Reduz a foto para no máximo 1600px, para poupar espaço e dados
-async function shrink(file) {
-  const img = await loadImage(file)
-  const s = Math.min(1, 1600 / Math.max(img.width, img.height))
-  const c = document.createElement('canvas')
-  c.width = Math.round(img.width * s)
-  c.height = Math.round(img.height * s)
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-  return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85))
-}
-
-// Hora em que a foto foi tirada (EXIF); se não houver, a data do ficheiro
-async function takenAt(file) {
-  try {
-    const d = (await exifr.parse(file, ['DateTimeOriginal']))?.DateTimeOriginal
-    if (d instanceof Date && !isNaN(d)) return d
-  } catch {}
-  return new Date(file.lastModified || Date.now())
-}
+import { EMOJIS, contarFila, listPhotos, listReactions, online, photoUrl, removePhoto, subscribe, toggleReaction } from './store.js'
+import { enviarDaGaleria } from './galeria.js'
 
 const hora = (d) => d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
 const grupo = (d) =>
@@ -35,6 +14,7 @@ export default function Timeline({ name }) {
   const [aberta, setAberta] = useState(null) // índice da foto em grande
   const [aEnviar, setAEnviar] = useState(0)
   const [erro, setErro] = useState('')
+  const [naFila, setNaFila] = useState(0)
 
   const load = () => listPhotos().then(setFotos).catch(() => setErro('Não deu para carregar as fotos.'))
   const loadReacoes = () => listReactions().then(setReacoes).catch(() => {})
@@ -44,7 +24,10 @@ export default function Timeline({ name }) {
     loadReacoes()
     const a = subscribe(load, 'photos')
     const b = subscribe(loadReacoes, 'reactions')
-    return () => { a(); b() }
+    const f = (e) => setNaFila(e.detail)
+    window.addEventListener('wbw-fila', f)
+    contarFila()
+    return () => { a(); b(); window.removeEventListener('wbw-fila', f) }
   }, [])
 
   if (!online) return <p className="vazio">A timeline precisa de ligação ao servidor.</p>
@@ -55,14 +38,7 @@ export default function Timeline({ name }) {
     if (!files.length) return
     setErro('')
     setAEnviar(files.length)
-    for (const f of files) {
-      try {
-        await addPhoto(await shrink(f), name, await takenAt(f))
-      } catch {
-        setErro('Alguma foto não foi enviada. Tenta outra vez.')
-      }
-      setAEnviar((n) => n - 1)
-    }
+    if (await enviarDaGaleria(files, name, setAEnviar)) setErro('Alguma foto não foi enviada. Tenta outra vez.')
     load()
   }
 
@@ -106,6 +82,9 @@ export default function Timeline({ name }) {
         <input type="file" accept="image/*" multiple onChange={enviar} hidden disabled={aEnviar > 0} />
       </label>
       {erro && <p className="erro">{erro}</p>}
+      {naFila > 0 && (
+        <p className="fila-aviso">⏳ {naFila} {naFila === 1 ? 'foto tua à espera' : 'fotos tuas à espera'} de rede. Enviam sozinhas.</p>
+      )}
 
       {!fotos.length && <p className="vazio">Ainda não há fotos. Começa tu 📸</p>}
 
@@ -124,7 +103,7 @@ export default function Timeline({ name }) {
                   const n = reacoes.filter((r) => r.photo_id === f.id).length
                   return (
                     <button key={f.id} className="tl-thumb" onClick={() => setAberta(f.i)}>
-                      <img src={photoUrl(f.path)} alt={`Foto de ${f.name}`} loading="lazy" />
+                      <img src={photoUrl(f.thumb || f.path)} alt={`Foto de ${f.name}`} loading="lazy" />
                       {n > 0 && <span className="tl-badge">🔥 {n}</span>}
                       {f.desafio && <span className="tl-desafio" title={f.desafio}>🎯</span>}
                     </button>

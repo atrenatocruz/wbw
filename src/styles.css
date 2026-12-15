@@ -351,3 +351,39 @@ label.cta { cursor: pointer; }
 .tl-desafio { position: absolute; top: 4px; left: 4px; font-size: 14px; background: rgba(20, 8, 31, .75); border-radius: 999px; padding: 2px 6px; }
 .grande-desafio { color: var(--pink) !important; font-size: 12px !important; }
 .premio > .premios-icon { font-size: 40px; color: inherit; }
+.fila-aviso { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #2a2010; border: 1px solid #ffd23e; color: #ffd23e; font-size: 13px; }
+
+/* Câmara em ecrã inteiro */
+.camara { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #07020c; padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); animation: camara-entra .35s cubic-bezier(.2, .9, .3, 1); }
+@keyframes camara-entra { from { opacity: 0; transform: scale(1.04); } }
+.camara svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.camara-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.camara-btn { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
+.camara-btn:active { transform: scale(.92); }
+.vazio-btn { visibility: hidden; }
+.camara-moldura { font-weight: 700; font-size: 15px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .08); animation: pop .3s ease-out; }
+.camara .desafio-faixa { margin: 0 0 8px; }
+.camara-visor { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+.camara-foto { max-width: 100%; max-height: 100%; aspect-ratio: 4 / 5; border-radius: 20px; display: block; object-fit: contain; }
+.camara-sem { width: 100%; max-width: 380px; aspect-ratio: 4 / 5; max-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; border-radius: 20px; border: 2px dashed #3a2556; color: var(--muted); padding: 20px; }
+.camara-sem > span { font-size: 54px; }
+.camara-sem small { font-size: 12px; }
+.camara-flash { position: absolute; inset: 0; background: #fff; border-radius: 20px; pointer-events: none; animation: flash .45s ease-out forwards; }
+@keyframes flash { from { opacity: .9; } to { opacity: 0; } }
+.camara-aviso { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: rgba(20, 8, 31, .88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, .1); animation: aviso-desce .4s cubic-bezier(.34, 1.4, .5, 1); }
+@keyframes aviso-desce { from { opacity: 0; transform: translateY(-20px); } }
+.camara-aviso img { width: 40px; height: 50px; border-radius: 8px; object-fit: cover; flex: none; }
+.camara-aviso-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; padding-left: 4px; }
+.camara-aviso-barra { display: block; height: 3px; border-radius: 999px; background: var(--lime); transform-origin: left; animation: encolhe linear forwards; }
+@keyframes encolhe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.camara-aviso-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; }
+.camara-anular { flex: none; border: 0; border-radius: 999px; padding: 9px 14px; background: var(--pink); color: #fff; font-weight: 700; font-size: 14px; }
+.camara-baixo { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.camara-fila-wrap { position: relative; flex: 1; min-width: 0; height: 92px; display: flex; align-items: center; }
+.camara-fila { width: 100%; display: flex; align-items: center; gap: var(--espaco); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - var(--bola) / 2); }
+.camara-fila::-webkit-scrollbar { display: none; }
+.camara-bola { flex: none; width: var(--bola); height: var(--bola); scroll-snap-align: center; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); background: linear-gradient(135deg, #6b4cff, #ff3ea5) center / cover; transform: scale(.78); opacity: .75; transition: transform .25s cubic-bezier(.34, 1.4, .5, 1), opacity .2s ease, border-color .2s ease; cursor: pointer; }
+.camara-bola.on { transform: scale(1); opacity: 1; border-color: #fff; }
+.camara-bola.on:active { transform: scale(.9); }
+.camara-anel { position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 18px rgba(255, 62, 165, .55); pointer-events: none; }
+.camara-dica { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }

@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { MOLDURAS, W, H, camada, compor, loadImage } from './frame.js'
 import { addPhoto, online } from './store.js'
+import { enviarDaGaleria } from './galeria.js'
 
-export default function Foto({ name, disparo, desafio, onDesafioFeito }) {
+const BOLA = 64 // tamanho das bolinhas das molduras
+const ESPACO = 14
+const ESPERA = 5000 // tempo para anular antes de enviar
+
+// Câmara em ecrã inteiro: escolhes a moldura nas bolinhas e tocas na do centro para tirar.
+// A foto vai sozinha para a timeline ao fim de 5s, a não ser que carregues em "Anular".
+export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
   const canvas = useRef(null)
   const video = useRef(null)
-  const fonte = useRef(null) // foto tirada ou da galeria
+  const fila = useRef(null)
   const toque = useRef(0)
-  const ficheiro = useRef(null)
-  const ultimoDisparo = useRef(disparo)
-  const [estado, setEstado] = useState('camara') // 'camara' | 'foto' | 'sem-camara'
+  const pendente = useRef(null) // { id, blob, timer, desafio }
+  const [estado, setEstado] = useState('camara') // 'camara' | 'sem-camara'
   const [frente, setFrente] = useState(false)
   const [idx, setIdx] = useState(0)
   const [overlay, setOverlay] = useState(null)
-  const [erro, setErro] = useState('')
-  const [envio, setEnvio] = useState('') // '', 'a enviar', 'enviada'
+  const [previews, setPreviews] = useState({})
+  const [aviso, setAviso] = useState(null) // { id, tipo, url?, n? }
+  const [flash, setFlash] = useState(0)
   const m = MOLDURAS[idx]
 
   useEffect(() => {
@@ -24,11 +30,29 @@ export default function Foto({ name, disparo, desafio, onDesafioFeito }) {
     return () => { ok = false }
   }, [m])
 
-  // Câmara ao vivo com a moldura por cima
+  // Miniatura de cada moldura para as bolinhas
   useEffect(() => {
-    if (estado !== 'camara' || !overlay) return
+    MOLDURAS.forEach(async (x) => {
+      const o = await camada(x)
+      const c = document.createElement('canvas')
+      c.width = 128
+      c.height = 160
+      const ctx = c.getContext('2d')
+      const g = ctx.createLinearGradient(0, 0, 128, 160)
+      g.addColorStop(0, '#6b4cff')
+      g.addColorStop(1, '#ff3ea5')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, 128, 160)
+      ctx.drawImage(o, 0, 0, 128, 160)
+      setPreviews((p) => ({ ...p, [x.id]: c.toDataURL('image/jpeg', 0.8) }))
+    })
+  }, [])
+
+  // Câmara ao vivo (só reabre quando viras a câmara, não ao trocar de moldura)
+  useEffect(() => {
+    if (estado !== 'camara') return
     if (!navigator.mediaDevices?.getUserMedia) return setEstado('sem-camara')
-    let stream, raf, parar = false
+    let stream, parar = false
     navigator.mediaDevices.getUserMedia({
       video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       audio: false,
@@ -37,27 +61,57 @@ export default function Foto({ name, disparo, desafio, onDesafioFeito }) {
       stream = s
       video.current.srcObject = s
       await video.current.play()
-      const loop = () => {
-        compor(canvas.current, video.current, m, overlay, { espelho: frente })
-        raf = requestAnimationFrame(loop)
-      }
-      loop()
     }).catch(() => !parar && setEstado('sem-camara'))
     return () => {
       parar = true
-      cancelAnimationFrame(raf)
       stream?.getTracks().forEach((t) => t.stop())
     }
+  }, [estado, frente])
+
+  // Desenha a câmara com a moldura por cima
+  useEffect(() => {
+    if (estado !== 'camara' || !overlay) return
+    let raf
+    const loop = () => {
+      if (video.current?.videoWidth) compor(canvas.current, video.current, m, overlay, { espelho: frente })
+      raf = requestAnimationFrame(loop)
+    }
+    loop()
+    return () => cancelAnimationFrame(raf)
   }, [estado, frente, overlay, m])
 
-  // Foto parada: volta a desenhar em alta resolução quando muda a moldura
-  useEffect(() => {
-    if (estado === 'foto' && overlay && fonte.current) compor(canvas.current, fonte.current, m, overlay)
-  }, [estado, overlay, m])
+  const fecharAviso = (id, ms) => setTimeout(() => setAviso((a) => (a?.id === id ? null : a)), ms)
+
+  const enviarPendente = async () => {
+    const p = pendente.current
+    if (!p) return
+    clearTimeout(p.timer)
+    pendente.current = null
+    const r = await addPhoto(p.blob, name, new Date(), p.desafio)
+    if (p.desafio) onDesafioFeito?.()
+    setAviso((a) => (a?.id === p.id ? { ...a, tipo: r } : a))
+    fecharAviso(p.id, 2500)
+  }
+
+  // Ao sair do ecrã, uma foto à espera é enviada na mesma
+  const enviarRef = useRef(enviarPendente)
+  enviarRef.current = enviarPendente
+  useEffect(() => () => { enviarRef.current() }, [])
+
+  // Compõe a foto final com a moldura e agenda o envio
+  const agendar = async (fonte) => {
+    const c = document.createElement('canvas')
+    compor(c, fonte, m, overlay)
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8))
+    await enviarPendente() // se tirares outra logo a seguir, a anterior segue já
+    const id = Date.now()
+    pendente.current = { id, blob, desafio: desafio?.txt ?? null, timer: setTimeout(() => enviarRef.current(), ESPERA) }
+    setAviso({ id, tipo: 'espera', url: URL.createObjectURL(blob) })
+  }
 
   const disparar = () => {
     const v = video.current
-    if (!v.videoWidth) return
+    if (!v?.videoWidth || !overlay) return
     const c = document.createElement('canvas')
     c.width = v.videoWidth
     c.height = v.videoHeight
@@ -67,155 +121,161 @@ export default function Foto({ name, disparo, desafio, onDesafioFeito }) {
       ctx.scale(-1, 1)
     }
     ctx.drawImage(v, 0, 0)
-    fonte.current = c
-    setEnvio('')
-    setEstado('foto')
+    setFlash(Date.now())
+    navigator.vibrate?.(30)
+    agendar(c)
   }
 
-  // A bola do menu: tira a foto, volta à câmara ou abre a câmara do telemóvel
-  useEffect(() => {
-    if (disparo === ultimoDisparo.current) return
-    ultimoDisparo.current = disparo
-    if (estado === 'camara') disparar()
-    else if (estado === 'foto') setEstado('camara')
-    else ficheiro.current?.click()
-  })
+  const anular = () => {
+    const p = pendente.current
+    if (!p) return
+    clearTimeout(p.timer)
+    pendente.current = null
+    setAviso({ id: p.id, tipo: 'anulada' })
+    fecharAviso(p.id, 1500)
+  }
 
-  const escolher = async (e) => {
+  const guardar = () => {
+    const a = document.createElement('a')
+    a.href = aviso.url
+    a.download = `pda-26-27-${aviso.id}.jpg`
+    a.click()
+  }
+
+  // Câmara do telemóvel (quando a da app não dá): a foto leva a moldura escolhida
+  const daCamaraNativa = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
-    if (!file) return
-    try {
-      fonte.current = await loadImage(file)
-      setErro('')
-      setEnvio('')
-      setEstado('foto')
-    } catch {
-      setErro('Não deu para abrir essa foto. Tenta outra.')
+    if (file && overlay) agendar(await loadImage(file)).catch(() => {})
+  }
+
+  const daGaleria = async (e) => {
+    const files = [...e.target.files]
+    e.target.value = ''
+    if (!files.length) return
+    const id = Date.now()
+    setAviso({ id, tipo: 'galeria', n: files.length })
+    const falhas = await enviarDaGaleria(files, name, (n) => setAviso((a) => (a?.id === id ? { ...a, n } : a)))
+    setAviso({ id, tipo: falhas ? 'galeria-erro' : 'galeria-ok', n: files.length - falhas })
+    fecharAviso(id, 3000)
+  }
+
+  // Bolinhas: a que está ao centro é a moldura escolhida
+  const irPara = (i) => {
+    const j = Math.max(0, Math.min(MOLDURAS.length - 1, i))
+    fila.current?.scrollTo({ left: j * (BOLA + ESPACO), behavior: 'smooth' })
+  }
+  const aoDeslizar = () => {
+    const i = Math.round(fila.current.scrollLeft / (BOLA + ESPACO))
+    if (i !== idx && MOLDURAS[i]) {
+      setIdx(i)
+      navigator.vibrate?.(8)
     }
   }
-
-  const escolherMoldura = (i) => {
-    setIdx((i + MOLDURAS.length) % MOLDURAS.length)
-    setEnvio('')
+  const tocarBola = (i) => {
+    if (i !== idx) return irPara(i)
+    if (estado === 'camara') disparar()
+    else document.getElementById('camara-nativa')?.click()
   }
-  const swipe = {
-    onTouchStart: (e) => { toque.current = e.touches[0].clientX },
-    onTouchEnd: (e) => {
-      const dx = e.changedTouches[0].clientX - toque.current
-      if (Math.abs(dx) > 50) escolherMoldura(idx + (dx < 0 ? 1 : -1))
-    },
-  }
-
-  const blob = () => new Promise((r) => canvas.current.toBlob(r, 'image/jpeg', 0.92))
-  const nome = () => `pda-26-27-${Date.now()}.jpg`
-
-  const guardar = async () => {
-    const url = URL.createObjectURL(await blob())
-    const a = document.createElement('a')
-    a.href = url
-    a.download = nome()
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  const podePartilhar = typeof navigator.canShare === 'function'
-  const partilhar = async () => {
-    const f = new File([await blob()], nome(), { type: 'image/jpeg' })
-    if (navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(() => {})
-    else guardar()
-  }
-
-  const timeline = async () => {
-    setEnvio('a enviar')
-    try {
-      await addPhoto(await blob(), name, new Date(), desafio?.txt ?? null)
-      setEnvio('enviada')
-      onDesafioFeito?.()
-    } catch {
-      setEnvio('')
-      setErro('Não deu para enviar. Tenta outra vez.')
-    }
-  }
-
-  // O botão da galeria vive no menu de baixo, ao lado da bola
-  const [slot, setSlot] = useState(null)
-  useEffect(() => setSlot(document.getElementById('nav-extra')), [])
 
   return (
-    <section>
-      {desafio ? (
+    <div className="camara">
+      <video ref={video} className="video-oculto" playsInline muted />
+
+      <div className="camara-topo">
+        <button className="camara-btn" onClick={onSair} aria-label="Fechar câmara">
+          <Icone d={<path d="M6 6l12 12M18 6 6 18" />} />
+        </button>
+        <span key={m.id} className="camara-moldura">{m.nome}</span>
+        {estado === 'camara' ? (
+          <button className="camara-btn" onClick={() => setFrente((f) => !f)} aria-label="Virar câmara">
+            <Icone d={<><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M20 4v4h-4M4 20v-4h4" /></>} />
+          </button>
+        ) : <span className="camara-btn vazio-btn" />}
+      </div>
+
+      {desafio && (
         <div className="desafio-faixa">
           <span>🔥</span>
           <p><small>Desafio</small>{desafio.txt}</p>
           <button onClick={onDesafioFeito} aria-label="Desistir do desafio">✕</button>
         </div>
-      ) : (
-        <p className="sub">Desliza para trocar de moldura. Carrega na bola para tirar.</p>
       )}
 
-      <video ref={video} className="video-oculto" playsInline muted />
-      {estado === 'sem-camara' ? (
-        <label className="foto-vazia">
-          <span>📸</span>
-          Sem acesso à câmara.<br />Toca aqui para tirar foto.
-          <input ref={ficheiro} type="file" accept="image/*" capture="environment" onChange={escolher} hidden />
-        </label>
-      ) : (
-        <div
-          className="visor"
-          style={{ '--bt': `${(m.buraco.y / H) * 100}%`, '--bx': `${(m.buraco.x / W) * 100}%` }}
-        >
-          <canvas ref={canvas} className="foto" {...swipe} />
-          {estado === 'camara' && (
-            <button className="visor-btn direita" onClick={() => setFrente((f) => !f)} aria-label="Virar câmara">
-              <Icone d={<><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M20 4v4h-4M4 20v-4h4" /></>} />
-            </button>
-          )}
-          {estado === 'foto' && (
-            <button className="visor-btn" onClick={() => setEstado('camara')} aria-label="Descartar e tirar outra">
-              <Icone d={<path d="M6 6l12 12M18 6 6 18" />} />
-            </button>
-          )}
-        </div>
-      )}
+      <div
+        className="camara-visor"
+        onTouchStart={(e) => { toque.current = e.touches[0].clientX }}
+        onTouchEnd={(e) => {
+          const dx = e.changedTouches[0].clientX - toque.current
+          if (Math.abs(dx) > 50) irPara(idx + (dx < 0 ? 1 : -1))
+        }}
+      >
+        {estado === 'sem-camara' ? (
+          <div className="camara-sem">
+            <span>📸</span>
+            <p>A câmara da app não abriu.</p>
+            <label className="cta">
+              Abrir câmara do telemóvel
+              <input id="camara-nativa" type="file" accept="image/*" capture="environment" onChange={daCamaraNativa} hidden />
+            </label>
+            <small>A foto leva a moldura escolhida em baixo.</small>
+          </div>
+        ) : (
+          <canvas ref={canvas} className="camara-foto" width={W} height={H} />
+        )}
+        {flash > 0 && <i key={flash} className="camara-flash" />}
 
-      <div className="chips molduras">
-        {MOLDURAS.map((x, i) => (
-          <button key={x.id} type="button" className={i === idx ? 'on' : ''} onClick={() => escolherMoldura(i)}>
-            {x.nome}
-          </button>
-        ))}
+        {aviso && (
+          <div key={aviso.id} className="camara-aviso">
+            {aviso.url && <img src={aviso.url} alt="" />}
+            <div className="camara-aviso-txt">
+              {aviso.tipo === 'espera' && <><b>A enviar para a timeline…</b><i className="camara-aviso-barra" style={{ animationDuration: `${ESPERA}ms` }} /></>}
+              {aviso.tipo === 'enviada' && <b>✅ Na timeline</b>}
+              {aviso.tipo === 'na-fila' && <b>⏳ Envia quando houver rede</b>}
+              {aviso.tipo === 'anulada' && <b>Foto anulada</b>}
+              {aviso.tipo === 'galeria' && <b>A enviar {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'}…</b>}
+              {aviso.tipo === 'galeria-ok' && <b>✅ {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'} na timeline</b>}
+              {aviso.tipo === 'galeria-erro' && <b>Algumas fotos não foram. Tenta outra vez.</b>}
+            </div>
+            {aviso.tipo === 'espera' && (
+              <>
+                <button className="camara-aviso-icon" onClick={guardar} aria-label="Guardar no telemóvel">
+                  <Icone d={<path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />} />
+                </button>
+                <button className="camara-anular" onClick={anular}>Anular</button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
+      <div className="camara-baixo">
+        {online ? (
+          <label className="camara-btn camara-galeria" aria-label="Enviar fotos da galeria">
+            <Icone d={<><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.5" /></>} />
+            <input type="file" accept="image/*" multiple onChange={daGaleria} hidden />
+          </label>
+        ) : <span className="camara-btn vazio-btn" />}
 
-      {estado === 'foto' && (
-        <div className="foto-barra">
-          <button className="redondo" onClick={guardar} aria-label="Guardar">
-            <Icone d={<path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />} />
-          </button>
-          {podePartilhar && (
-            <button className="redondo" onClick={partilhar} aria-label="Partilhar">
-              <Icone d={<><path d="M12 15V4m-4 4 4-4 4 4" /><path d="M6 12H5v8h14v-8h-1" /></>} />
-            </button>
-          )}
-          {online && (
-            <button className="cta" onClick={timeline} disabled={envio !== ''}>
-              {envio === 'a enviar' ? 'A enviar…' : envio === 'enviada' ? '✅ Na timeline' : 'Pôr na timeline →'}
-            </button>
-          )}
+        <div className="camara-fila-wrap">
+          <div ref={fila} className="camara-fila" onScroll={aoDeslizar} style={{ '--bola': `${BOLA}px`, '--espaco': `${ESPACO}px` }}>
+            {MOLDURAS.map((x, i) => (
+              <button
+                key={x.id}
+                className={`camara-bola ${i === idx ? 'on' : ''}`}
+                onClick={() => tocarBola(i)}
+                aria-label={i === idx ? 'Tirar foto' : `Moldura ${x.nome}`}
+                style={previews[x.id] ? { backgroundImage: `url(${previews[x.id]})` } : undefined}
+              />
+            ))}
+          </div>
+          <i className="camara-anel" aria-hidden="true" />
         </div>
-      )}
 
-      {slot && createPortal(
-        <label className="nav-galeria" aria-label="Escolher da galeria">
-          <Icone d={<><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.5" /></>} />
-          <input type="file" accept="image/*" onChange={escolher} hidden />
-        </label>,
-        slot,
-      )}
-      {erro && <p className="erro">{erro}</p>}
-    </section>
+        <span className="camara-btn vazio-btn" />
+      </div>
+      <p className="camara-dica">Desliza para trocar de moldura · toca no centro para tirar</p>
+    </div>
   )
 }
 

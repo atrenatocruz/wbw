@@ -29,6 +29,13 @@ function sombra(ctx, txt, x, y, cor, corSombra, d) {
 
 export const MOLDURAS = [
   {
+    id: 'nenhuma',
+    nome: 'Normal',
+    fundo: BG,
+    buraco: { x: 0, y: 0, w: W, h: H, r: 0 },
+    desenhar() {},
+  },
+  {
     id: 'neon',
     nome: '✨ Néon',
     fundo: BG,

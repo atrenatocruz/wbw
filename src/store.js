@@ -76,16 +76,90 @@ export function photoUrl(path) {
   return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl
 }
 
-export async function addPhoto(blob, name, takenAt, desafio = null) {
-  const path = `${crypto.randomUUID()}.jpg`
-  const up = await sb.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg' })
-  if (up.error) throw up.error
-  const { error } = await sb.from('photos').insert({ name, path, taken_at: takenAt.toISOString(), desafio })
+// Miniatura pequena para a grelha da timeline
+async function miniatura(blob) {
+  const img = await createImageBitmap(blob)
+  const s = 400 / img.width
+  const c = document.createElement('canvas')
+  c.width = 400
+  c.height = Math.round(img.height * s)
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.7))
+}
+
+// Envia uma foto. O id torna o envio repetível sem duplicar (útil para a fila)
+async function subirFoto({ id, blob, name, takenAt, desafio }) {
+  const path = `${id}.jpg`
+  const thumb = `${id}_t.jpg`
+  const opts = { contentType: 'image/jpeg', upsert: true }
+  const [a, b] = await Promise.all([
+    sb.storage.from('fotos').upload(path, blob, opts),
+    miniatura(blob).then((t) => sb.storage.from('fotos').upload(thumb, t, opts)),
+  ])
+  if (a.error) throw a.error
+  const { error } = await sb.from('photos').upsert(
+    { id, name, path, thumb: b.error ? null : thumb, taken_at: new Date(takenAt).toISOString(), desafio },
+    { onConflict: 'id', ignoreDuplicates: true },
+  )
   if (error) throw error
 }
 
+// Fila de fotos por enviar, guardada no telemóvel (IndexedDB) para não se perderem sem rede
+const db = () => new Promise((res, rej) => {
+  const r = indexedDB.open('wbw-fila', 1)
+  r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'id' })
+  r.onsuccess = () => res(r.result)
+  r.onerror = () => rej(r.error)
+})
+async function fila(modo, fn) {
+  const d = await db()
+  return new Promise((res, rej) => {
+    const t = d.transaction('fotos', modo)
+    const q = fn(t.objectStore('fotos'))
+    t.oncomplete = () => res(q?.result)
+    t.onerror = () => rej(t.error)
+  })
+}
+const avisarFila = async () => {
+  const n = await fila('readonly', (s) => s.count()).catch(() => 0)
+  window.dispatchEvent(new CustomEvent('wbw-fila', { detail: n }))
+  return n
+}
+export const contarFila = avisarFila
+
+// Devolve 'enviada' ou 'na-fila'
+export async function addPhoto(blob, name, takenAt, desafio = null) {
+  const item = { id: crypto.randomUUID(), blob, name, takenAt: takenAt.toISOString(), desafio }
+  try {
+    await subirFoto(item)
+    return 'enviada'
+  } catch {
+    await fila('readwrite', (s) => s.put(item))
+    avisarFila()
+    return 'na-fila'
+  }
+}
+
+let aProcessar = false
+export async function processarFila() {
+  if (!sb || aProcessar || !navigator.onLine) return
+  aProcessar = true
+  try {
+    const itens = await fila('readonly', (s) => s.getAll())
+    for (const item of itens || []) {
+      try {
+        await subirFoto(item)
+        await fila('readwrite', (s) => s.delete(item.id))
+      } catch { break } // sem rede: tenta mais tarde
+    }
+  } finally {
+    aProcessar = false
+    avisarFila()
+  }
+}
+
 export async function removePhoto(row) {
-  await sb.storage.from('fotos').remove([row.path])
+  await sb.storage.from('fotos').remove([row.path, row.thumb].filter(Boolean))
   const { error } = await sb.from('photos').delete().eq('id', row.id)
   if (error) throw error
 }

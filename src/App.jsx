@@ -7,6 +7,7 @@ import Logo from './Logo.jsx'
 import Musica from './Musica.jsx'
 import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
 import { desafioAgora } from './desafios.js'
+import { processarFila } from './store.js'
 
 // Ícones de linha (estilo apps atuais), desenhados à mão em SVG
 const ICONES = {
@@ -72,16 +73,45 @@ function useMenuMini(tab) {
 export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
   const [tab, setTab] = useState('lista')
-  const [disparo, setDisparo] = useState(0)
+  const [anterior, setAnterior] = useState('lista') // para onde volta ao fechar a câmara
   const som = useSpotify()
   const mini = useMenuMini(tab)
   const [novoDesafio, vistoDesafio] = useDesafio()
   const [desafio, setDesafio] = useState(null) // desafio aceite, à espera da foto
+
+  // Fotos que ficaram por enviar: tenta ao abrir, quando volta a rede e de 30 em 30s
+  useEffect(() => {
+    processarFila()
+    const t = setInterval(processarFila, 30000)
+    window.addEventListener('online', processarFila)
+    return () => { clearInterval(t); window.removeEventListener('online', processarFila) }
+  }, [])
   const [aberto, setAberto] = useState(false) // tocar na ilha volta a abrir o menu
   useEffect(() => setAberto(false), [mini, tab])
-  const encolhido = mini && !aberto && tab !== 'foto'
+  const encolhido = mini && !aberto
 
   if (!name) return <Entrada onEnter={(n) => { localStorage.setItem('wbw-name', n); setName(n) }} />
+
+  const popDesafio = novoDesafio && (
+        <div className="desafio-fundo">
+          <div className="desafio-pop">
+            <span className="desafio-icon">🔥</span>
+            <small>Desafio surpresa</small>
+            <p>{novoDesafio.txt}</p>
+            <button className="cta" onClick={() => { setDesafio(novoDesafio); vistoDesafio(); abrirCamara() }}>📸 Aceitar</button>
+            <button className="ghost" onClick={vistoDesafio}>Agora não</button>
+          </div>
+        </div>
+      )
+
+  const abrirCamara = () => { if (tab !== 'foto') setAnterior(tab); setTab('foto') }
+
+  if (tab === 'foto') return (
+    <>
+      <Foto name={name} desafio={desafio} onDesafioFeito={() => setDesafio(null)} onSair={() => setTab(anterior)} />
+      {popDesafio}
+    </>
+  )
 
   return (
     <div className={`app ${encolhido ? 'mini' : ''}`}>
@@ -95,20 +125,10 @@ export default function App() {
         </div>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} desafio={desafio} onDesafioFeito={() => setDesafio(null)} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
       </main>
-      {tab !== 'musica' && tab !== 'foto' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
-      {novoDesafio && (
-        <div className="desafio-fundo">
-          <div className="desafio-pop">
-            <span className="desafio-icon">🔥</span>
-            <small>Desafio surpresa</small>
-            <p>{novoDesafio.txt}</p>
-            <button className="cta" onClick={() => { setDesafio(novoDesafio); vistoDesafio(); setTab('foto') }}>📸 Aceitar</button>
-            <button className="ghost" onClick={vistoDesafio}>Agora não</button>
-          </div>
-        </div>
-      )}
+      {tab !== 'musica' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
+      {popDesafio}
       <nav className={`tabs ${encolhido ? 'mini' : ''}`}>
         <div className="tabs-pilula" onClickCapture={(e) => { if (encolhido) { e.stopPropagation(); setAberto(true) } }}>
           {TABS.map((t) => (
@@ -118,13 +138,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <div id="nav-extra" />
-        {/* Bola da câmara: abre a câmara; se já lá estás, tira a foto */}
-        <button
-          className={`bola ${tab === 'foto' ? 'on' : ''}`}
-          aria-label={tab === 'foto' ? 'Tirar foto' : 'Abrir câmara'}
-          onClick={() => (tab === 'foto' ? setDisparo((n) => n + 1) : setTab('foto'))}
-        >
+        <button className="bola" aria-label="Abrir câmara" onClick={abrirCamara}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES.foto}</svg>
         </button>
       </nav>

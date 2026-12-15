@@ -159,3 +159,6 @@ alter publication supabase_realtime add table public.premios_votos, public.premi
 
 -- Desafios surpresa: a foto guarda o desafio que cumpriu
 alter table public.photos add column desafio text check (char_length(desafio) <= 200);
+
+-- Miniatura da foto (para a grelha da timeline carregar depressa)
+alter table public.photos add column thumb text check (char_length(thumb) <= 80);
