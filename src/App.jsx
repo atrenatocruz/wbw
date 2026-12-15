@@ -15,7 +15,6 @@ const ICONES = {
 
 const TABS = [
   { id: 'lista', label: 'Lista' },
-  { id: 'foto', label: 'Foto' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'jogos', label: 'Jogos' },
 ]
@@ -23,6 +22,7 @@ const TABS = [
 export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
   const [tab, setTab] = useState('lista')
+  const [disparo, setDisparo] = useState(0)
 
   if (!name) return <Entrada onEnter={(n) => { localStorage.setItem('wbw-name', n); setName(n) }} />
 
@@ -38,15 +38,26 @@ export default function App() {
         </div>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} /> : tab === 'jogos' ? <Jogos /> : <Timeline name={name} />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos /> : <Timeline name={name} />}
       </main>
       <nav className="tabs">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES[t.id]}</svg>
-            <span>{t.label}</span>
-          </button>
-        ))}
+        <div className="tabs-pilula">
+          {TABS.map((t) => (
+            <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES[t.id]}</svg>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+        <div id="nav-extra" />
+        {/* Bola da câmara: abre a câmara; se já lá estás, tira a foto */}
+        <button
+          className={`bola ${tab === 'foto' ? 'on' : ''}`}
+          aria-label={tab === 'foto' ? 'Tirar foto' : 'Abrir câmara'}
+          onClick={() => (tab === 'foto' ? setDisparo((n) => n + 1) : setTab('foto'))}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES.foto}</svg>
+        </button>
       </nav>
     </div>
   )

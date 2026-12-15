@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { MOLDURAS, camada, compor, loadImage } from './frame.js'
+import { createPortal } from 'react-dom'
+import { MOLDURAS, W, H, camada, compor, loadImage } from './frame.js'
 import { addPhoto, online } from './store.js'
 
-export default function Foto({ name }) {
+export default function Foto({ name, disparo }) {
   const canvas = useRef(null)
   const video = useRef(null)
   const fonte = useRef(null) // foto tirada ou da galeria
   const toque = useRef(0)
+  const ficheiro = useRef(null)
+  const ultimoDisparo = useRef(disparo)
   const [estado, setEstado] = useState('camara') // 'camara' | 'foto' | 'sem-camara'
   const [frente, setFrente] = useState(false)
   const [idx, setIdx] = useState(0)
@@ -69,6 +72,15 @@ export default function Foto({ name }) {
     setEstado('foto')
   }
 
+  // A bola do menu: tira a foto, volta à câmara ou abre a câmara do telemóvel
+  useEffect(() => {
+    if (disparo === ultimoDisparo.current) return
+    ultimoDisparo.current = disparo
+    if (estado === 'camara') disparar()
+    else if (estado === 'foto') setEstado('camara')
+    else ficheiro.current?.click()
+  })
+
   const escolher = async (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
@@ -125,25 +137,37 @@ export default function Foto({ name }) {
     }
   }
 
-  const galeria = (
-    <label className="ghost">
-      🖼️ Galeria
-      <input type="file" accept="image/*" onChange={escolher} hidden />
-    </label>
-  )
+  // O botão da galeria vive no menu de baixo, ao lado da bola
+  const [slot, setSlot] = useState(null)
+  useEffect(() => setSlot(document.getElementById('nav-extra')), [])
 
   return (
     <section>
-      <p className="sub">Escolhe a moldura e tira a foto. Desliza para trocar.</p>
+      <p className="sub">Desliza para trocar de moldura. Carrega na bola para tirar.</p>
 
       <video ref={video} className="video-oculto" playsInline muted />
       {estado === 'sem-camara' ? (
         <div className="foto-vazia">
           <span>📸</span>
-          Sem acesso à câmara. Usa os botões abaixo.
+          Sem acesso à câmara. Usa o botão abaixo.
         </div>
       ) : (
-        <canvas ref={canvas} className="foto" {...swipe} />
+        <div
+          className="visor"
+          style={{ '--bt': `${(m.buraco.y / H) * 100}%`, '--bx': `${(m.buraco.x / W) * 100}%` }}
+        >
+          <canvas ref={canvas} className="foto" {...swipe} />
+          {estado === 'camara' && (
+            <button className="visor-btn direita" onClick={() => setFrente((f) => !f)} aria-label="Virar câmara">
+              <Icone d={<><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M20 4v4h-4M4 20v-4h4" /></>} />
+            </button>
+          )}
+          {estado === 'foto' && (
+            <button className="visor-btn" onClick={() => setEstado('camara')} aria-label="Descartar e tirar outra">
+              <Icone d={<path d="M6 6l12 12M18 6 6 18" />} />
+            </button>
+          )}
+        </div>
       )}
 
       <div className="chips molduras">
@@ -154,39 +178,43 @@ export default function Foto({ name }) {
         ))}
       </div>
 
-      {estado === 'camara' && (
-        <div className="camara-acoes">
-          {galeria}
-          <button className="disparo" onClick={disparar} aria-label="Tirar foto" />
-          <button className="ghost" onClick={() => setFrente((f) => !f)}>🔄 Virar</button>
-        </div>
-      )}
-
       {estado === 'sem-camara' && (
-        <div className="foto-acoes">
-          <label className="cta">
-            📸 Tirar foto
-            <input type="file" accept="image/*" capture="environment" onChange={escolher} hidden />
-          </label>
-          {galeria}
-        </div>
+        <label className="cta enviar-tl">
+          📸 Tirar foto
+          <input ref={ficheiro} type="file" accept="image/*" capture="environment" onChange={escolher} hidden />
+        </label>
       )}
 
       {estado === 'foto' && (
-        <>
-          <div className="foto-acoes">
-            {podePartilhar && <button className="cta pink" onClick={partilhar}>Partilhar</button>}
-            <button className="ghost" onClick={guardar}>Guardar</button>
-            <button className="ghost" onClick={() => setEstado('camara')}>↺ Outra</button>
-          </div>
-          {online && (
-            <button className="cta enviar-tl" onClick={timeline} disabled={envio !== ''}>
-              {envio === 'a enviar' ? 'A enviar…' : envio === 'enviada' ? '✅ Está na timeline' : '🎞️ Pôr na timeline'}
+        <div className="foto-barra">
+          <button className="redondo" onClick={guardar} aria-label="Guardar">
+            <Icone d={<path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />} />
+          </button>
+          {podePartilhar && (
+            <button className="redondo" onClick={partilhar} aria-label="Partilhar">
+              <Icone d={<><path d="M12 15V4m-4 4 4-4 4 4" /><path d="M6 12H5v8h14v-8h-1" /></>} />
             </button>
           )}
-        </>
+          {online && (
+            <button className="cta" onClick={timeline} disabled={envio !== ''}>
+              {envio === 'a enviar' ? 'A enviar…' : envio === 'enviada' ? '✅ Na timeline' : 'Pôr na timeline →'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {slot && createPortal(
+        <label className="nav-galeria" aria-label="Escolher da galeria">
+          <Icone d={<><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.5" /></>} />
+          <input type="file" accept="image/*" onChange={escolher} hidden />
+        </label>,
+        slot,
       )}
       {erro && <p className="erro">{erro}</p>}
     </section>
   )
+}
+
+function Icone({ d }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>
 }
