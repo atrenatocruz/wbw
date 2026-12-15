@@ -1,4 +1,5 @@
-// Desenha a foto com a moldura 26/27 num canvas 1080x1350 (formato Instagram 4:5)
+// Molduras da festa. Cada moldura é uma camada (com um "buraco" para a foto)
+// que se desenha por cima da câmara ao vivo ou de uma foto. Formato 4:5.
 export const W = 1080
 export const H = 1350
 
@@ -8,63 +9,7 @@ const VIOLET = '#6b4cff'
 const BG = '#14081f'
 const CORES = [PINK, LIME, VIOLET, '#ffd23e', '#3ee0ff']
 
-export async function drawFramed(canvas, img) {
-  await Promise.all([document.fonts.load('120px Bungee'), document.fonts.load('600 34px Outfit')])
-  canvas.width = W
-  canvas.height = H
-  const ctx = canvas.getContext('2d')
-
-  ctx.fillStyle = BG
-  ctx.fillRect(0, 0, W, H)
-
-  // Foto dentro da moldura, cortada para preencher (cover)
-  const pad = 40
-  const top = 140
-  const bottom = 300
-  const bx = pad, by = top, bw = W - pad * 2, bh = H - top - bottom
-  const s = Math.max(bw / img.width, bh / img.height)
-  const sw = bw / s, sh = bh / s
-  ctx.save()
-  roundRect(ctx, bx, by, bw, bh, 36)
-  ctx.clip()
-  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, bx, by, bw, bh)
-  ctx.restore()
-
-  // Contorno néon
-  ctx.lineWidth = 10
-  ctx.strokeStyle = PINK
-  roundRect(ctx, bx, by, bw, bh, 36)
-  ctx.stroke()
-  ctx.lineWidth = 4
-  ctx.strokeStyle = LIME
-  roundRect(ctx, bx + 18, by + 18, bw - 36, bh - 36, 24)
-  ctx.stroke()
-
-  // Topo
-  ctx.textBaseline = 'middle'
-  ctx.textAlign = 'left'
-  ctx.font = '56px Bungee'
-  ctx.fillStyle = PINK
-  ctx.fillText('PASSAGEM DE ANO', pad, top / 2 + 4)
-  ctx.textAlign = 'right'
-  ctx.font = '600 34px Outfit, sans-serif'
-  ctx.fillStyle = LIME
-  ctx.fillText('31.12 · 23:59', W - pad, top / 2 + 4)
-
-  // Fundo: 26/27 grande com sombra rosa
-  ctx.textAlign = 'center'
-  ctx.font = '210px Bungee'
-  const ty = H - bottom / 2 + 10
-  ctx.fillStyle = PINK
-  ctx.fillText('26/27', W / 2 + 10, ty + 10)
-  ctx.fillStyle = LIME
-  ctx.fillText('26/27', W / 2, ty)
-
-  // Confetti fixo nos cantos
-  const pontos = [
-    [70, 1110, 20], [150, 1170, -30], [95, 1260, 50], [990, 1100, -15], [930, 1190, 35],
-    [1010, 1270, 70], [200, 1290, -60], [880, 1290, 15], [40, 1190, 80], [1040, 1180, -45],
-  ]
+function confetti(ctx, pontos) {
   pontos.forEach(([x, y, r], i) => {
     ctx.save()
     ctx.translate(x, y)
@@ -73,6 +18,169 @@ export async function drawFramed(canvas, img) {
     ctx.fillRect(-9, -16, 18, 32)
     ctx.restore()
   })
+}
+
+function sombra(ctx, txt, x, y, cor, corSombra, d) {
+  ctx.fillStyle = corSombra
+  ctx.fillText(txt, x + d, y + d)
+  ctx.fillStyle = cor
+  ctx.fillText(txt, x, y)
+}
+
+export const MOLDURAS = [
+  {
+    id: 'neon',
+    nome: '✨ Néon',
+    fundo: BG,
+    buraco: { x: 40, y: 140, w: W - 80, h: H - 440, r: 36 },
+    desenhar(ctx, b) {
+      ctx.lineWidth = 10
+      ctx.strokeStyle = PINK
+      roundRect(ctx, b.x, b.y, b.w, b.h, 36)
+      ctx.stroke()
+      ctx.lineWidth = 4
+      ctx.strokeStyle = LIME
+      roundRect(ctx, b.x + 18, b.y + 18, b.w - 36, b.h - 36, 24)
+      ctx.stroke()
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'left'
+      ctx.font = '56px Bungee'
+      ctx.fillStyle = PINK
+      ctx.fillText('PASSAGEM DE ANO', 40, 74)
+      ctx.textAlign = 'right'
+      ctx.font = '600 34px Outfit, sans-serif'
+      ctx.fillStyle = LIME
+      ctx.fillText('31.12 · 23:59', W - 40, 74)
+      ctx.textAlign = 'center'
+      ctx.font = '210px Bungee'
+      sombra(ctx, '26/27', W / 2, H - 140, LIME, PINK, 10)
+      confetti(ctx, [
+        [70, 1110, 20], [150, 1170, -30], [95, 1260, 50], [990, 1100, -15], [930, 1190, 35],
+        [1010, 1270, 70], [200, 1290, -60], [880, 1290, 15], [40, 1190, 80], [1040, 1180, -45],
+      ])
+    },
+  },
+  {
+    id: 'sixseven',
+    nome: '🤷 Six Seven',
+    fundo: LIME,
+    buraco: { x: 50, y: 50, w: W - 100, h: H - 420, r: 28 },
+    desenhar(ctx, b) {
+      ctx.lineWidth = 8
+      ctx.strokeStyle = BG
+      roundRect(ctx, b.x, b.y, b.w, b.h, 28)
+      ctx.stroke()
+      // Autocolante inclinado no canto da foto
+      ctx.save()
+      ctx.translate(W - 210, b.y + 110)
+      ctx.rotate(0.18)
+      ctx.fillStyle = PINK
+      roundRect(ctx, -170, -55, 340, 110, 55)
+      ctx.fill()
+      ctx.fillStyle = '#fff'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.font = '50px Bungee'
+      ctx.fillText('SIX SEVEN', 0, 4)
+      ctx.restore()
+      // 2(6)/2(7): o 6 e o 7 em destaque
+      ctx.textBaseline = 'alphabetic'
+      ctx.textAlign = 'left'
+      const base = H - 130
+      const partes = [['2', 120, BG], ['6', 230, PINK], ['/', 120, BG], ['2', 120, BG], ['7', 230, PINK]]
+      const larg = partes.reduce((s, [t, f]) => { ctx.font = `${f}px Bungee`; return s + ctx.measureText(t).width }, 0)
+      let x = (W - larg) / 2
+      partes.forEach(([t, f, c]) => {
+        ctx.font = `${f}px Bungee`
+        if (c === PINK) sombra(ctx, t, x, base, PINK, BG, 8)
+        else { ctx.fillStyle = c; ctx.fillText(t, x, base) }
+        x += ctx.measureText(t).width
+      })
+      ctx.textAlign = 'center'
+      ctx.font = '600 40px Outfit, sans-serif'
+      ctx.fillStyle = BG
+      ctx.fillText('🤲 ⬆️⬇️ passagem de ano mais six seven de sempre', W / 2, H - 40)
+    },
+  },
+  {
+    id: 'polaroid',
+    nome: '📷 Polaroid',
+    fundo: '#fbf8f1',
+    buraco: { x: 70, y: 70, w: W - 140, h: H - 380, r: 4 },
+    desenhar(ctx) {
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.font = '120px Bungee'
+      sombra(ctx, 'PDA 26/27', W / 2, H - 190, BG, PINK, 6)
+      ctx.font = '600 40px Outfit, sans-serif'
+      ctx.fillStyle = '#6a5a7a'
+      ctx.fillText('31.12.2026 · a melhor noite do ano', W / 2, H - 80)
+    },
+  },
+  {
+    id: 'ressaca',
+    nome: '🥴 Amanhã',
+    fundo: VIOLET,
+    buraco: { x: 40, y: 200, w: W - 80, h: H - 420, r: 36 },
+    desenhar(ctx) {
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.font = '84px Bungee'
+      sombra(ctx, 'AMANHÃ NÃO', W / 2, 100, LIME, BG, 6)
+      sombra(ctx, 'ME LEMBRO DISTO', W / 2, H - 140, LIME, BG, 6)
+      ctx.font = '600 36px Outfit, sans-serif'
+      ctx.fillStyle = '#fff'
+      ctx.fillText('01.01.2027 · ressaca oficial 🥴', W / 2, H - 50)
+    },
+  },
+]
+
+// Camada da moldura (fundo + decoração, com o buraco transparente), feita uma vez
+const cache = {}
+export async function camada(m) {
+  if (cache[m.id]) return cache[m.id]
+  await Promise.all([document.fonts.load('120px Bungee'), document.fonts.load('600 34px Outfit')])
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const ctx = c.getContext('2d')
+  const b = m.buraco
+  ctx.fillStyle = m.fundo
+  ctx.fillRect(0, 0, W, H)
+  ctx.globalCompositeOperation = 'destination-out'
+  roundRect(ctx, b.x, b.y, b.w, b.h, b.r)
+  ctx.fill()
+  ctx.globalCompositeOperation = 'source-over'
+  m.desenhar(ctx, b)
+  return (cache[m.id] = c)
+}
+
+// Desenha a fonte (vídeo, imagem ou canvas) dentro do buraco e a moldura por cima.
+// escala < 1 serve para a pré-visualização ao vivo ficar leve.
+export function compor(canvas, fonte, m, overlay, { escala = 1, espelho = false } = {}) {
+  const cw = Math.round(W * escala)
+  const ch = Math.round(H * escala)
+  if (canvas.width !== cw) canvas.width = cw
+  if (canvas.height !== ch) canvas.height = ch
+  const ctx = canvas.getContext('2d')
+  ctx.setTransform(escala, 0, 0, escala, 0, 0)
+  const b = m.buraco
+  const fw = fonte.videoWidth || fonte.width
+  const fh = fonte.videoHeight || fonte.height
+  ctx.fillStyle = BG
+  ctx.fillRect(0, 0, W, H)
+  if (fw && fh) {
+    const s = Math.max(b.w / fw, b.h / fh)
+    const sw = b.w / s, sh = b.h / s
+    ctx.save()
+    if (espelho) {
+      ctx.translate(b.x * 2 + b.w, 0)
+      ctx.scale(-1, 1)
+    }
+    ctx.drawImage(fonte, (fw - sw) / 2, (fh - sh) / 2, sw, sh, b.x, b.y, b.w, b.h)
+    ctx.restore()
+  }
+  ctx.drawImage(overlay, 0, 0)
 }
 
 function roundRect(ctx, x, y, w, h, r) {

@@ -113,3 +113,11 @@ label.cta { cursor: pointer; }
 .tl-foto figcaption b { color: var(--text); }
 .tl-foto .x { margin-left: auto; }
 .enviar-tl { width: 100%; margin-top: 8px; }
+
+.video-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.foto { touch-action: pan-y; }
+.molduras { margin-top: 12px; }
+.camara-acoes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 12px; }
+.camara-acoes > .ghost { text-align: center; }
+.disparo { width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 6px solid var(--pink); box-shadow: 0 0 0 4px var(--lime); }
+.disparo:active { transform: scale(.92); }
