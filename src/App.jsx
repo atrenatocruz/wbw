@@ -3,6 +3,7 @@ import Lista from './Lista.jsx'
 import Foto from './Foto.jsx'
 import Jogos from './Jogos.jsx'
 import Timeline from './Timeline.jsx'
+import Logo from './Logo.jsx'
 
 const TABS = [
   { id: 'lista', label: 'Lista', icon: '🍾' },
@@ -20,10 +21,13 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
+        <Logo height={56} />
+        <div className="top-r">
         <Countdown />
         <button className="me" onClick={() => { localStorage.removeItem('wbw-name'); setName('') }}>
           {name} ✎
         </button>
+        </div>
       </header>
       <main>
         {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} /> : tab === 'jogos' ? <Jogos /> : <Timeline name={name} />}
@@ -49,7 +53,7 @@ function Entrada({ onEnter }) {
   return (
     <form className="entrada" onSubmit={submit}>
       <div className="kicker">31.12 · 23:59</div>
-      <h1>Passagem<br />de Ano<br /><em>26/27</em></h1>
+      <Logo height={170} />
       <p>Como te chamas?</p>
       <input autoFocus maxLength={40} placeholder="O teu nome" value={v} onChange={(e) => setV(e.target.value)} />
       <button className="cta" disabled={!v.trim()}>Entrar na festa 🎉</button>
