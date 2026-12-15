@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listNames } from './store.js'
 import { Confetti } from './Lista.jsx'
+import Ic from './Ic.jsx'
 
 const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
 const R = 150
@@ -60,7 +61,7 @@ export default function Roleta({ name, onClose }) {
       <div className="grande-topo">
         <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
         <div className="grande-info">
-          <b>🎡 Roleta</b>
+          <b>Roleta</b>
           <span>Quem sair, bebe. Ou escolhe o próximo jogo.</span>
         </div>
       </div>

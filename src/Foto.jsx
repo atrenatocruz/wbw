@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MOLDURAS, W, H, camada, compor, loadImage } from './frame.js'
 import { addPhoto, online } from './store.js'
 import { enviarDaGaleria } from './galeria.js'
+import Ic from './Ic.jsx'
 
 const BOLA = 64 // tamanho das bolinhas das molduras
 const ESPACO = 14
@@ -230,11 +231,11 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
             {aviso.url && <img src={aviso.url} alt="" />}
             <div className="camara-aviso-txt">
               {aviso.tipo === 'espera' && <><b>A enviar para a timeline…</b><i className="camara-aviso-barra" style={{ animationDuration: `${ESPERA}ms` }} /></>}
-              {aviso.tipo === 'enviada' && <b>✅ Na timeline</b>}
-              {aviso.tipo === 'na-fila' && <b>⏳ Envia quando houver rede</b>}
+              {aviso.tipo === 'enviada' && <b><Ic n="check" /> Na timeline</b>}
+              {aviso.tipo === 'na-fila' && <b><Ic n="relogio" /> Envia quando houver rede</b>}
               {aviso.tipo === 'anulada' && <b>Foto anulada</b>}
               {aviso.tipo === 'galeria' && <b>A enviar {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'}…</b>}
-              {aviso.tipo === 'galeria-ok' && <b>✅ {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'} na timeline</b>}
+              {aviso.tipo === 'galeria-ok' && <b><Ic n="check" /> {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'} na timeline</b>}
               {aviso.tipo === 'galeria-erro' && <b>Algumas fotos não foram. Tenta outra vez.</b>}
             </div>
             {aviso.tipo === 'espera' && (

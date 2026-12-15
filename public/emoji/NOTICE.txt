@@ -1,0 +1,2 @@
+Emojis 3D: Fluent Emoji, da Microsoft (https://github.com/microsoft/fluentui-emoji).
+Licença MIT, Copyright (c) Microsoft Corporation. Reduzidos para 128px.

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { EMOJIS, contarFila, listPhotos, listReactions, online, photoUrl, removePhoto, subscribe, toggleReaction } from './store.js'
 import { enviarDaGaleria } from './galeria.js'
+import Ic from './Ic.jsx'
+import { Esqueleto, Vazio } from './Estados.jsx'
+import Emoji from './Emoji.jsx'
 
 const hora = (d) => d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
 const MEIA_NOITE = new Date(2027, 0, 1)
@@ -16,13 +19,13 @@ function quando(d) {
 }
 
 export default function Timeline({ name }) {
-  const [fotos, setFotos] = useState([])
+  const [fotos, setFotos] = useState(null)
   const [reacoes, setReacoes] = useState([])
   const [aEnviar, setAEnviar] = useState(0)
   const [erro, setErro] = useState('')
   const [naFila, setNaFila] = useState(0)
 
-  const load = () => listPhotos().then(setFotos).catch(() => setErro('Não deu para carregar as fotos.'))
+  const load = () => listPhotos().then(setFotos).catch(() => { setErro('Não deu para carregar as fotos.'); setFotos((x) => x || []) })
   const loadReacoes = () => listReactions().then(setReacoes).catch(() => {})
   useEffect(() => {
     if (!online) return
@@ -68,7 +71,7 @@ export default function Timeline({ name }) {
 
   // Mais recentes primeiro, com a passagem para 2027 assinalada
   const feed = []
-  ;[...fotos].reverse().forEach((f, i, arr) => {
+  ;[...(fotos || [])].reverse().forEach((f, i, arr) => {
     const antes = arr[i - 1]
     if (antes && new Date(antes.taken_at) >= MEIA_NOITE && new Date(f.taken_at) < MEIA_NOITE) feed.push({ meiaNoite: true })
     feed.push(f)
@@ -77,18 +80,19 @@ export default function Timeline({ name }) {
   return (
     <section>
       <h1>Timeline</h1>
-      <p className="sub">A noite toda, ao vivo. {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}.</p>
+      <p className="sub">A noite toda, ao vivo.{fotos?.length > 0 && <> {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}.</>}</p>
 
       <label className="cta enviar">
-        {aEnviar ? `A enviar ${aEnviar}…` : '➕ Adicionar fotos'}
+        {aEnviar ? `A enviar ${aEnviar}…` : <><Ic n="mais" /> Adicionar fotos</>}
         <input type="file" accept="image/*" multiple onChange={enviar} hidden disabled={aEnviar > 0} />
       </label>
       {erro && <p className="erro">{erro}</p>}
       {naFila > 0 && (
-        <p className="fila-aviso">⏳ {naFila} {naFila === 1 ? 'foto tua à espera' : 'fotos tuas à espera'} de rede. Enviam sozinhas.</p>
+        <p className="fila-aviso"><Ic n="relogio" /> {naFila} {naFila === 1 ? 'foto tua à espera' : 'fotos tuas à espera'} de rede. Enviam sozinhas.</p>
       )}
 
-      {!fotos.length && <p className="vazio">Ainda não há fotos. Começa tu 📸</p>}
+      {fotos === null && <><Esqueleto tipo="post" /><Esqueleto tipo="post" /></>}
+      {fotos?.length === 0 && <Vazio ic="camara" titulo="Ainda não há fotos" texto="Tira a primeira com a bola rosa, em baixo." />}
 
       <div className="feed">
         {feed.map((f) => f.meiaNoite ? (
@@ -139,7 +143,7 @@ function Post({ f, name, reacoes, reagir, apagar }) {
           <span>{quando(d)}</span>
         </div>
         {f.name === name && (
-          <button className="post-apagar" onClick={() => apagar(f)} aria-label="Apagar foto">🗑️</button>
+          <button className="post-apagar" onClick={() => apagar(f)} aria-label="Apagar foto"><Ic n="lixo" /></button>
         )}
       </header>
 
@@ -156,7 +160,7 @@ function Post({ f, name, reacoes, reagir, apagar }) {
           onLoad={() => setCarregou(true)}
           draggable="false"
         />
-        {coracao > 0 && <span key={coracao} className="post-coracao">❤️</span>}
+        {coracao > 0 && <span key={coracao} className="post-coracao"><Emoji e="❤️" /></span>}
       </div>
 
       <div className="post-reacoes">
@@ -165,7 +169,7 @@ function Post({ f, name, reacoes, reagir, apagar }) {
           const eu = reacoes.some((r) => r.emoji === e && r.name === name)
           return (
             <button key={e} className={eu ? 'on' : ''} onClick={() => reagir(f, e)}>
-              <span key={eu ? 'on' : 'off'}>{e}</span>{n > 0 && <small>{n}</small>}
+              <span key={eu ? 'on' : 'off'}><Emoji e={e} /></span>{n > 0 && <small>{n}</small>}
             </button>
           )
         })}

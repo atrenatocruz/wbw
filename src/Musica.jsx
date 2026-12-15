@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { listMusicas, online, spotify, subscribe } from './store.js'
 import { CartaoAgora } from './AgoraTocar.jsx'
+import Ic from './Ic.jsx'
+import { Esqueleto, Vazio } from './Estados.jsx'
 
 // A partir das 20h do dia 31, o normal é mandar para a fila
 const FESTA = new Date(2026, 11, 31, 20)
@@ -61,11 +63,11 @@ export default function Musica({ name, estado }) {
   }
 
   if (!online) return <p className="vazio">A música precisa de ligação ao servidor.</p>
-  if (!estado) return <p className="vazio">A ligar ao Spotify…</p>
+  if (!estado) return <section><h1>Playlist</h1><Esqueleto n={4} /></section>
   if (!estado.ligado) return (
     <section>
       <h1>Playlist</h1>
-      <p className="vazio">🎧 O anfitrião ainda não ligou o Spotify. Volta daqui a pouco.</p>
+      <Vazio ic="relogio" titulo="O Spotify ainda não está ligado" texto="O anfitrião tem de ligar a conta. Volta daqui a pouco." />
     </section>
   )
 
@@ -79,7 +81,7 @@ export default function Musica({ name, estado }) {
         <a className="a-tocar" href={estado.playlist.url} target="_blank" rel="noreferrer">
           {estado.playlist.imagem && <img src={estado.playlist.imagem} alt="" />}
           <div>
-            <small>📋 Playlist da festa</small>
+            <small><Ic n="lista" /> Playlist da festa</small>
             <b>{estado.playlist.nome}</b>
             <span>Abrir no Spotify ↗</span>
           </div>
@@ -87,8 +89,8 @@ export default function Musica({ name, estado }) {
       )}
 
       <div className="destino">
-        <button className={destino === 'playlist' ? 'on' : ''} onClick={() => setDestino('playlist')}>📋 Playlist</button>
-        <button className={destino === 'fila' ? 'on' : ''} onClick={() => setDestino('fila')}>▶️ Fila agora</button>
+        <button className={destino === 'playlist' ? 'on' : ''} onClick={() => setDestino('playlist')}><Ic n="lista" /> Playlist</button>
+        <button className={destino === 'fila' ? 'on' : ''} onClick={() => setDestino('fila')}><Ic n="fila" /> Fila agora</button>
       </div>
       <p className="sub destino-dica">
         {destino === 'fila' ? 'Toca a seguir, na festa.' : 'Vai para a playlist da festa.'}
@@ -96,21 +98,21 @@ export default function Musica({ name, estado }) {
 
       {lista.length > 0 && (
         <button className="ghost ver-lista" onClick={() => setVerLista(true)}>
-          📋 Ver playlist completa ({lista.length})
+          <Ic n="lista" /> Ver playlist completa ({lista.length})
         </button>
       )}
 
       <input
         className="pesquisa"
         type="search"
-        placeholder="🔎 Música ou artista"
+        placeholder="Procura música ou artista"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
       {aviso && <p className="erro">{aviso}</p>}
 
       <div className="faixas">
-        {aProcurar && !faixas.length && <p className="vazio">A procurar…</p>}
+        {aProcurar && !faixas.length && <Esqueleto n={4} />}
         {faixas.map((f) => {
           const ja = feitas[f.uri] === 'ok' || (destino === 'playlist' && naPlaylist.has(f.uri))
           return (

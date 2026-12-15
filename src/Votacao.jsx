@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CARTAS } from './cartas.js'
 import { listNames, novaVotacao, subscribe, votacaoAtual, votar } from './store.js'
+import Ic from './Ic.jsx'
+import { Esqueleto, Vazio } from './Estados.jsx'
 
 const PERGUNTAS = CARTAS['Quem é mais provável']
 
@@ -45,14 +47,14 @@ export default function Votacao({ name, onClose }) {
       <div className="grande-topo">
         <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
         <div className="grande-info">
-          <b>🗳️ Votação ao vivo</b>
+          <b>Votação ao vivo</b>
           <span>{total} {total === 1 ? 'voto' : 'votos'} · todos votam no telemóvel</span>
         </div>
       </div>
 
       <div className="votacao-corpo">
-        {v === undefined && <p className="vazio">A carregar…</p>}
-        {v === null && <p className="vazio">Ainda não há perguntas. Começa tu!</p>}
+        {v === undefined && <Esqueleto n={4} />}
+        {v === null && <Vazio ic="voto" titulo="Ainda não há perguntas" texto="Carrega em Nova pergunta para começar." />}
         {v && (
           <>
             <p className="votacao-pergunta">{v.pergunta}</p>
@@ -84,7 +86,7 @@ export default function Votacao({ name, onClose }) {
         {erro && <p className="erro">{erro}</p>}
       </div>
 
-      <button className="cta" onClick={nova}>🎲 Nova pergunta</button>
+      <button className="cta" onClick={nova}><Ic n="dado" /> Nova pergunta</button>
     </div>
   )
 }

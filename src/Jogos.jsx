@@ -8,6 +8,8 @@ import Votacao from './Votacao.jsx'
 import Mimica from './Mimica.jsx'
 import Premios, { fasePremios } from './Premios.jsx'
 import { online } from './store.js'
+import Ic from './Ic.jsx'
+import Emoji from './Emoji.jsx'
 
 const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
 const temCartas = (g) => Boolean(CARTAS[g.nome]) || g.nome === 'Verdade ou consequência'
@@ -58,24 +60,24 @@ export default function Jogos({ name }) {
         <i className="slot-luzes" aria-hidden="true" />
         {j ? (
           <>
-            <span className="slot-icon">{j.icon}</span>
+            <span className="slot-icon"><Emoji e={j.icon} /></span>
             <span className="slot-nome">{j.nome}</span>
           </>
         ) : (
-          <span className="slot-nome">🎰 ? ? ?</span>
+          <span className="slot-nome"><Emoji e="🎰" /> ? ? ?</span>
         )}
       </div>
       <div className="jogos-botoes">
         <button className="cta" onClick={sortear} disabled={a_rodar}>
-          {a_rodar ? 'A sortear…' : '🎲 Sortear jogo'}
+          {a_rodar ? 'A sortear…' : <><Ic n="dado" /> Sortear jogo</>}
         </button>
-        <button className="cta pink" onClick={() => setRoleta(true)}>🎡 Roleta</button>
+        <button className="cta pink" onClick={() => setRoleta(true)}><Ic n="roda" /> Roleta</button>
       </div>
       {festa > 0 && <Confetti key={festa} />}
 
       {online && (
         <button className="premios-entrada" onClick={() => setPremios(true)}>
-          <span>🏆</span>
+          <span className="premios-entrada-ic"><Emoji e="🏆" /></span>
           <div>
             <b>Prémios da noite</b>
             <small>{faseP === 'aberta' ? 'Votação aberta! Vota já.' : faseP === 'revelada' ? 'Vê os vencedores!' : 'Votação às 23h, vencedores à 1h'}</small>
@@ -93,13 +95,13 @@ export default function Jogos({ name }) {
             style={{ '--cor': CORES[i % CORES.length], animationDelay: `${i * 40}ms` }}
           >
             <button className="jogo-top" onClick={() => setAberto(aberto === i ? null : i)}>
-              <span className="jogo-icon">{g.icon}</span>
+              <span className="jogo-icon"><Emoji e={g.icon} /></span>
               <span className="jogo-txt">
                 <b>{g.nome}</b>
                 <small>{g.resumo}</small>
               </span>
-              {temCartas(g) && <span className="jogo-tag">🃏 cartas</span>}
-              {g.nome === 'Mímica' && <span className="jogo-tag">⏱️ app</span>}
+              {temCartas(g) && <span className="jogo-tag">cartas</span>}
+              {g.nome === 'Mímica' && <span className="jogo-tag">app</span>}
               <span className="seta">{aberto === i ? '−' : '+'}</span>
             </button>
             {aberto === i && (
@@ -107,13 +109,13 @@ export default function Jogos({ name }) {
                 <p className="precisa">Precisas de: <b>{g.precisa}</b></p>
                 <ol>{g.regras.map((r) => <li key={r}>{r}</li>)}</ol>
                 {temCartas(g) && (
-                  <button className="cta jogar-cartas" onClick={() => setBaralho(g)}>🃏 Jogar com cartas</button>
+                  <button className="cta jogar-cartas" onClick={() => setBaralho(g)}><Ic n="cartas" /> Jogar com cartas</button>
                 )}
                 {g.nome === 'Quem é mais provável' && online && (
-                  <button className="cta pink jogar-cartas" onClick={() => setVotacao(true)}>🗳️ Votar ao vivo</button>
+                  <button className="cta pink jogar-cartas" onClick={() => setVotacao(true)}><Ic n="voto" /> Votar ao vivo</button>
                 )}
                 {g.nome === 'Mímica' && (
-                  <button className="cta jogar-cartas" onClick={() => setMimica(true)}>🎭 Jogar</button>
+                  <button className="cta jogar-cartas" onClick={() => setMimica(true)}><Ic n="play" /> Jogar</button>
                 )}
               </div>
             )}

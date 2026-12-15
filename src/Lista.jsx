@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { addItem, addNeed, listItems, listNeeds, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
+import Ic from './Ic.jsx'
+import { Esqueleto, Vazio } from './Estados.jsx'
+import Emoji from './Emoji.jsx'
 
 const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#ff3ea5' },
@@ -22,7 +25,8 @@ const palavras = (t) =>
 const parecido = (a, b) => palavras(a).some((x) => palavras(b).some((y) => x.slice(0, 4) === y.slice(0, 4) && (x.startsWith(y) || y.startsWith(x))))
 
 export default function Lista({ name }) {
-  const [items, setItems] = useState([])
+  const [itemsRaw, setItems] = useState(null) // null = ainda a carregar
+  const items = itemsRaw || []
   const [needs, setNeeds] = useState([])
   const [item, setItem] = useState('')
   const [cat, setCat] = useState('comida')
@@ -31,7 +35,7 @@ export default function Lista({ name }) {
   const [erro, setErro] = useState('')
   const [confetti, setConfetti] = useState(0)
 
-  const load = () => listItems().then(setItems).catch(() => setErro('Não deu para carregar a lista.'))
+  const load = () => listItems().then(setItems).catch(() => { setErro('Não deu para carregar a lista.'); setItems((x) => x || []) })
   const loadNeeds = () => listNeeds().then(setNeeds).catch(() => {})
   useEffect(() => {
     load()
@@ -86,7 +90,7 @@ export default function Lista({ name }) {
 
   return (
     <section>
-      <h1>Quem traz<br />o quê?</h1>
+      <h1>Quem traz o quê?</h1>
       <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse' : 'pessoas já disseram'} o que traz</p>
 
       <div className="cats-resumo">
@@ -94,7 +98,7 @@ export default function Lista({ name }) {
           const n = items.filter((i) => i.category === c.id).length
           return (
             <div key={c.id} className={`cat-tile ${n ? '' : 'vazia'}`} style={{ '--cor': c.cor }}>
-              <span>{c.icon}</span>
+              <span><Emoji e={c.icon} /></span>
               <b>{n || 'falta!'}</b>
             </div>
           )
@@ -104,7 +108,7 @@ export default function Lista({ name }) {
       {(needs.length > 0 || anfitriao) && (
         <div className="faltas">
           <div className="faltas-topo">
-            <h3>🎯 Falta trazer</h3>
+            <h3><Ic n="alvo" /> Falta trazer</h3>
             {needs.length > 0 && <span>{cobertas}/{needs.length}</span>}
           </div>
           {needs.length > 0 && (
@@ -114,10 +118,10 @@ export default function Lista({ name }) {
             const dono = donoDe(n)
             return (
               <div key={n.id} className={`falta ${dono ? 'feita' : ''}`}>
-                <span className="falta-icon">{catDe(n.category).icon}</span>
+                <span className="falta-icon"><Emoji e={catDe(n.category).icon} /></span>
                 <span className="what">{n.item}</span>
                 {dono ? (
-                  <span className="falta-dono">✅ {dono.name}</span>
+                  <span className="falta-dono"><Ic n="check" /> {dono.name}</span>
                 ) : (
                   <button className="cta mini" onClick={() => guardar({ name, item: n.item, category: n.category, need_id: n.id })}>
                     Eu levo
@@ -142,7 +146,7 @@ export default function Lista({ name }) {
         <div className="chips">
           {CATS.map((c) => (
             <button type="button" key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
-              {c.icon} {c.label}
+              <Emoji e={c.icon} /> {c.label}
             </button>
           ))}
         </div>
@@ -152,7 +156,7 @@ export default function Lista({ name }) {
         </div>
         {repetidos.length > 0 && (
           <p className="repetido">
-            👀 Já há quem traga: {repetidos.map((r) => `${r.item} (${r.name})`).join(', ')}
+            <Ic n="olhos" /> Já há quem traga: {repetidos.map((r) => `${r.item} (${r.name})`).join(', ')}
           </p>
         )}
         {erro && <p className="erro">{erro}</p>}
@@ -163,7 +167,7 @@ export default function Lista({ name }) {
         if (!rows.length) return null
         return (
           <div key={c.id} className="cat" style={{ '--cor': c.cor }}>
-            <h3>{c.icon} {c.label} <span>{rows.length}</span></h3>
+            <h3><Emoji e={c.icon} /> {c.label} <span>{rows.length}</span></h3>
             {rows.map((r) => (
               <div key={r.id} className="card">
                 <span className="avatar">{r.name.trim()[0]?.toUpperCase()}</span>
@@ -180,7 +184,7 @@ export default function Lista({ name }) {
                 )}
                 {r.name === name && editar?.id !== r.id && (
                   <>
-                    <button className="x" aria-label="Editar" onClick={() => setEditar({ id: r.id, txt: r.item })}>✎</button>
+                    <button className="x" aria-label="Editar" onClick={() => setEditar({ id: r.id, txt: r.item })}><Ic n="lapis" /></button>
                     <button className="x" aria-label="Apagar" onClick={() => apagar(r.id)}>×</button>
                   </>
                 )}
@@ -190,7 +194,8 @@ export default function Lista({ name }) {
         )
       })}
 
-      {!items.length && <p className="vazio">Sê o primeiro a dizer o que trazes 🥳</p>}
+      {itemsRaw === null && <Esqueleto n={3} />}
+      {itemsRaw?.length === 0 && <Vazio ic="lista" titulo="A lista ainda está vazia" texto="Sê o primeiro a dizer o que trazes." />}
       {!online && <p className="offline">Modo teste: a lista só fica guardada neste telemóvel.</p>}
       {confetti > 0 && <Confetti key={confetti} />}
     </section>

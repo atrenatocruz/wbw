@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Ic from './Ic.jsx'
 
 const PALAVRAS = [
   'Titanic', 'O Rei Leão', 'Harry Potter', 'Frozen', 'Tubarão', 'Matrix', 'Shrek', 'Homem-Aranha', 'Rocky', 'Os Pássaros',
@@ -75,7 +76,7 @@ export default function Mimica({ onClose }) {
           <p className="mimica-vez">Vez da equipa</p>
           <p className="mimica-equipa">{eq.nome}</p>
           <p className="baralho-dica">Uma pessoa faz mímica, a equipa adivinha. Tens {TEMPO} segundos. Sem falar!</p>
-          <button className="cta" onClick={comecar}>▶️ Começar</button>
+          <button className="cta" onClick={comecar}><Ic n="play" /> Começar</button>
         </div>
       )}
 
@@ -86,8 +87,8 @@ export default function Mimica({ onClose }) {
             <div key={palavra} className="mimica-palavra">{palavra}</div>
           </div>
           <div className="baralho-botoes">
-            <button className="cta ghost-cta" onClick={passar}>⏭️ Passar</button>
-            <button className="cta" onClick={acertou}>✅ Acertou</button>
+            <button className="cta ghost-cta" onClick={passar}><Ic n="saltar" /> Passar</button>
+            <button className="cta" onClick={acertou}><Ic n="check" /> Acertou</button>
           </div>
         </>
       )}

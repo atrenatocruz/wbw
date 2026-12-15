@@ -422,3 +422,90 @@ label.cta { cursor: pointer; }
 .post-gostos:last-child { padding-bottom: 12px; }
 .post-reacoes:last-child { padding-bottom: 12px; }
 .feed .tl-meia-noite { margin: 4px 0; }
+
+/* Ícones dentro de texto e botões */
+.ic { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cta, .ghost, .destino button, .camara-aviso b, .faltas h3, .ver-lista { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.faltas h3 { justify-content: flex-start; }
+.premios-entrada-ic { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(255, 210, 62, .15); color: #ffd23e; font-size: 22px; }
+
+/* Cabeçalho compacto e fixo */
+.top { position: sticky; top: 0; z-index: 8; margin: 0 -16px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background .25s ease, box-shadow .25s ease, padding .25s ease; }
+.app.rolou .top { background: rgba(20, 8, 31, .8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 0 rgba(255, 255, 255, .06); }
+.top .logo { transition: height .25s ease; }
+.app.rolou .top .logo { height: 32px; }
+.contagem { display: flex; flex-direction: column; align-items: center; line-height: 1.1; padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); }
+.contagem small { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.contagem b { font-family: 'Bungee', sans-serif; font-weight: 400; font-size: 15px; color: var(--lime); font-variant-numeric: tabular-nums; }
+.contagem.festa { font-family: 'Bungee', sans-serif; color: var(--pink); }
+.me { width: 38px; height: 38px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #24123a; border: 0; color: var(--c); font-weight: 800; font-size: 16px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--c); }
+h1 { font-size: 26px; margin: 14px 0 4px; }
+
+/* Sistema de cartões: um só estilo; a cor fica só nos detalhes (ícones, números) */
+:root { --card: #20103a; --raio: 18px; --borda: 1px solid rgba(255, 255, 255, .07); --sombra: 0 6px 20px rgba(0, 0, 0, .25); }
+.card, .jogo, .faltas, .a-tocar, .cartao-agora, .premios-entrada, .premio, .destino, .cat-tile, .votacao-linha, .desafio-pop, .camara-aviso, .barra-agora {
+  border: var(--borda); border-radius: var(--raio); background: var(--card); box-shadow: var(--sombra);
+}
+.card { border-left: var(--borda); border-radius: 16px; }
+.jogo { border-left: var(--borda); }
+.jogo.aberto { border-color: color-mix(in srgb, var(--cor) 45%, transparent); box-shadow: var(--sombra), 0 0 16px color-mix(in srgb, var(--cor) 20%, transparent); }
+.cat-tile { box-shadow: none; }
+.cat-tile.vazia { background: none; border: 1px dashed rgba(255, 255, 255, .14); }
+.destino, .votacao-linha { box-shadow: none; }
+.barra-agora { background: rgba(32, 16, 58, .88); }
+.desafio-pop { box-shadow: var(--sombra), 0 0 30px rgba(255, 62, 165, .25); }
+.premio b { color: #ffd23e; }
+.cartao-agora-info small, .a-tocar small { color: var(--lime); }
+
+/* Bungee só em títulos, números e destaques; frases em Outfit para ler bem */
+.votacao-pergunta, .desafio-pop p { font-family: 'Outfit', sans-serif; font-weight: 800; letter-spacing: -.3px; }
+.votacao-pergunta { font-size: 24px; }
+.carta span:not(.carta-logo) { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 27px; letter-spacing: -.3px; }
+
+/* Troca de separador: desliza um bocadinho na direção do separador novo */
+.troca { animation: troca-dir .32s cubic-bezier(.2, .9, .3, 1); }
+.troca.para-esq { animation-name: troca-esq; }
+@keyframes troca-dir { from { opacity: 0; transform: translateX(22px); } }
+@keyframes troca-esq { from { opacity: 0; transform: translateX(-22px); } }
+
+/* Fundo néon: dois brilhos suaves a mexer devagar atrás de tudo */
+body::before, body::after { content: ''; position: fixed; z-index: -1; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(80px); opacity: .22; pointer-events: none; will-change: transform; }
+body::before { background: var(--pink); top: -30vmax; left: -25vmax; animation: brilho-a 18s ease-in-out infinite alternate; }
+body::after { background: var(--violet); bottom: -35vmax; right: -30vmax; opacity: .3; animation: brilho-b 22s ease-in-out infinite alternate; }
+@keyframes brilho-a { to { transform: translate(25vw, 30vh) scale(1.15); } }
+@keyframes brilho-b { to { transform: translate(-20vw, -35vh) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after, .troca { animation: none; } }
+
+/* Estados vazios */
+.vazio-bloco { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 20px; text-align: center; }
+.vazio-ic { width: 76px; height: 76px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 32px; color: var(--lime); background: radial-gradient(circle, rgba(198, 255, 61, .16), rgba(198, 255, 61, .03) 70%); box-shadow: 0 0 0 1px rgba(198, 255, 61, .2), 0 0 30px rgba(198, 255, 61, .12); animation: flutua 3s ease-in-out infinite; }
+.vazio-bloco b { font-size: 17px; }
+.vazio-bloco p { margin: 0; color: var(--muted); font-size: 14px; max-width: 260px; }
+@keyframes flutua { 50% { transform: translateY(-6px); } }
+
+/* Esqueletos de carregamento */
+.esq { display: block; border-radius: 12px; background: linear-gradient(90deg, #22113a 0%, #2f1a4d 40%, #22113a 80%) 0 0 / 300% 100%; animation: brilha 1.3s ease-in-out infinite; }
+@keyframes brilha { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.esq-lista { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.esq-bloco { height: 58px; border-radius: 16px; }
+.esq-post { margin: 0 -16px 18px; }
+.esq-topo { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.esq-bola { width: 36px; height: 36px; border-radius: 50%; }
+.esq-linha { height: 12px; }
+.esq-linha.curta { width: 110px; }
+.esq-linha.media { width: 55%; margin: 12px 14px; }
+.esq-foto { aspect-ratio: 4 / 5; border-radius: 0; }
+
+/* Emojis 3D */
+.emoji3d { width: 1.25em; height: 1.25em; vertical-align: -0.28em; object-fit: contain; display: inline-block; user-select: none; -webkit-user-drag: none; }
+.emoji3d.txt { width: auto; height: auto; vertical-align: baseline; }
+.jogo-icon .emoji3d { width: 34px; height: 34px; vertical-align: middle; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.slot-icon .emoji3d { width: 52px; height: 52px; }
+.cat-tile .emoji3d { width: 30px; height: 30px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .35)); }
+.premios-icon .emoji3d { width: 64px; height: 64px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .4)); }
+.premio .premios-icon .emoji3d { width: 48px; height: 48px; }
+.premios-trofeu .emoji3d { width: 110px; height: 110px; }
+.premios-entrada-ic .emoji3d { width: 36px; height: 36px; }
+.post-coracao .emoji3d { width: 120px; height: 120px; }
+.desafio-icon .emoji3d { width: 72px; height: 72px; }
+.post-reacoes .emoji3d { width: 24px; height: 24px; }

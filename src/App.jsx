@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Lista from './Lista.jsx'
 import Foto from './Foto.jsx'
 import Jogos from './Jogos.jsx'
@@ -8,6 +8,8 @@ import Musica from './Musica.jsx'
 import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
 import { desafioAgora } from './desafios.js'
 import { processarFila } from './store.js'
+import Ic from './Ic.jsx'
+import Emoji from './Emoji.jsx'
 
 // Ícones de linha (estilo apps atuais), desenhados à mão em SVG
 const ICONES = {
@@ -47,6 +49,20 @@ function useDesafio() {
   return [d, visto]
 }
 
+const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const corDe = (n) => CORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length]
+
+// true quando a página já não está no topo (o cabeçalho ganha fundo)
+function useRolou() {
+  const [r, setR] = useState(false)
+  useEffect(() => {
+    const f = () => setR(window.scrollY > 8)
+    window.addEventListener('scroll', f, { passive: true })
+    return () => window.removeEventListener('scroll', f)
+  }, [])
+  return r
+}
+
 // Encolhe o menu quando desces e volta a abrir quando sobes
 function useMenuMini(tab) {
   const [mini, setMini] = useState(false)
@@ -76,6 +92,14 @@ export default function App() {
   const [anterior, setAnterior] = useState('lista') // para onde volta ao fechar a câmara
   const som = useSpotify()
   const mini = useMenuMini(tab)
+  const rolou = useRolou()
+  // Direção da animação ao trocar de separador (para a esquerda ou para a direita)
+  // (calculada só quando o separador muda, para a animação não repetir noutras atualizações)
+  const ordem = TABS.findIndex((t) => t.id === tab)
+  const ultima = useRef({ ordem, dir: 'para-dir' })
+  if (ultima.current.ordem !== ordem) ultima.current = { ordem, dir: ordem > ultima.current.ordem ? 'para-dir' : 'para-esq' }
+  const dir = ultima.current.dir
+  useEffect(() => { window.scrollTo(0, 0) }, [ordem])
   const [novoDesafio, vistoDesafio] = useDesafio()
   const [desafio, setDesafio] = useState(null) // desafio aceite, à espera da foto
 
@@ -95,10 +119,10 @@ export default function App() {
   const popDesafio = novoDesafio && (
         <div className="desafio-fundo">
           <div className="desafio-pop">
-            <span className="desafio-icon">🔥</span>
+            <span className="desafio-icon"><Emoji e="🔥" /></span>
             <small>Desafio surpresa</small>
             <p>{novoDesafio.txt}</p>
-            <button className="cta" onClick={() => { setDesafio(novoDesafio); vistoDesafio(); abrirCamara() }}>📸 Aceitar</button>
+            <button className="cta" onClick={() => { setDesafio(novoDesafio); vistoDesafio(); abrirCamara() }}><Ic n="camara" /> Aceitar</button>
             <button className="ghost" onClick={vistoDesafio}>Agora não</button>
           </div>
         </div>
@@ -114,17 +138,20 @@ export default function App() {
   )
 
   return (
-    <div className={`app ${encolhido ? 'mini' : ''}`}>
+    <div className={`app ${encolhido ? 'mini' : ''} ${rolou ? 'rolou' : ''}`}>
       <header className="top">
-        <Logo height={56} />
-        <div className="top-r">
+        <Logo height={40} />
         <Countdown />
-        <button className="me" onClick={() => { localStorage.removeItem('wbw-name'); setName('') }}>
-          {name} ✎
+        <button
+          className="me"
+          style={{ '--c': corDe(name) }}
+          aria-label={`${name} — mudar de nome`}
+          onClick={() => { if (confirm(`Estás como ${name}. Mudar de nome?`)) { localStorage.removeItem('wbw-name'); setName('') } }}
+        >
+          {name.trim()[0]?.toUpperCase()}
         </button>
-        </div>
       </header>
-      <main>
+      <main key={tab} className={`troca ${dir}`}>
         {tab === 'lista' ? <Lista name={name} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
       </main>
       {tab !== 'musica' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
@@ -158,7 +185,7 @@ function Entrada({ onEnter }) {
       <Logo height={170} />
       <p>Como te chamas?</p>
       <input autoFocus maxLength={40} placeholder="O teu nome" value={v} onChange={(e) => setV(e.target.value)} />
-      <button className="cta" disabled={!v.trim()}>Entrar na festa 🎉</button>
+      <button className="cta" disabled={!v.trim()}>Entrar na festa</button>
     </form>
   )
 }
@@ -170,10 +197,15 @@ function Countdown() {
     return () => clearInterval(t)
   }, [])
   const diff = new Date(2027, 0, 1).getTime() - now
-  if (diff <= 0) return <div className="kicker">🎆 Feliz 2027! 🎆</div>
+  if (diff <= 0) return <div className="contagem festa">Feliz 2027!</div>
   const d = Math.floor(diff / 864e5)
-  const h = Math.floor(diff / 36e5) % 24
-  const m = Math.floor(diff / 6e4) % 60
-  const s = Math.floor(diff / 1e3) % 60
-  return <div className="kicker">Faltam {d}d {h}h {m}m {s}s</div>
+  const h = String(Math.floor(diff / 36e5) % 24).padStart(2, '0')
+  const m = String(Math.floor(diff / 6e4) % 60).padStart(2, '0')
+  const s = String(Math.floor(diff / 1e3) % 60).padStart(2, '0')
+  return (
+    <div className="contagem">
+      <small>Faltam</small>
+      <b>{d > 0 && <>{d}d </>}{h}:{m}:{s}</b>
+    </div>
+  )
 }

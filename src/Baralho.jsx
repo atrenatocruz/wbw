@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CARTAS } from './cartas.js'
+import Ic from './Ic.jsx'
+import Emoji from './Emoji.jsx'
 
 const baralhar = (a) => [...a].sort(() => Math.random() - 0.5)
 
@@ -28,7 +30,7 @@ export default function Baralho({ jogo, onClose }) {
       <div className="grande-topo">
         <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
         <div className="grande-info">
-          <b>{jogo.icon} {jogo.nome}</b>
+          <b><Emoji e={jogo.icon} /> {jogo.nome}</b>
           <span>{n ? `${n} ${n === 1 ? 'carta tirada' : 'cartas tiradas'}` : 'Passa o telemóvel à vez'}</span>
         </div>
       </div>
@@ -52,8 +54,8 @@ export default function Baralho({ jogo, onClose }) {
 
       {vc ? (
         <div className="baralho-botoes">
-          <button className="cta" onClick={() => tirar('verdade')}>🤫 Verdade</button>
-          <button className="cta pink" onClick={() => tirar('consequencia')}>🔥 Consequência</button>
+          <button className="cta" onClick={() => tirar('verdade')}>Verdade</button>
+          <button className="cta pink" onClick={() => tirar('consequencia')}>Consequência</button>
         </div>
       ) : (
         <p className="baralho-dica">Toca na carta para tirar a próxima</p>

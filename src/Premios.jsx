@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Confetti } from './Lista.jsx'
 import { listNames, mudarFasePremios, premios, subscribe, votarPremio } from './store.js'
+import Ic from './Ic.jsx'
+import { Esqueleto, Vazio } from './Estados.jsx'
+import Emoji from './Emoji.jsx'
 
 export const CATEGORIAS = [
   { id: 'visual', icon: '👗', nome: 'Melhor visual' },
@@ -69,21 +72,21 @@ export default function Premios({ name, onClose }) {
       <div className="grande-topo">
         <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
         <div className="grande-info">
-          <b>🏆 Prémios da noite</b>
+          <b>Prémios da noite</b>
           <span>{eleitores} {eleitores === 1 ? 'pessoa votou' : 'pessoas votaram'}</span>
         </div>
       </div>
 
       <div className="premios-corpo">
-        {!dados && <p className="vazio">A carregar…</p>}
+        {!dados && <Esqueleto n={4} />}
 
         {fase === 'brevemente' && (
           <div className="premios-espera">
-            <span className="premios-trofeu">🏆</span>
+            <span className="premios-trofeu"><Emoji e="🏆" /></span>
             <p>A votação abre às <b>{hora(ABRE)}</b> do dia 31.</p>
             <p>Os vencedores são revelados à <b>{hora(REVELA)}</b>.</p>
             <div className="premios-lista">
-              {CATEGORIAS.map((c) => <span key={c.id}>{c.icon} {c.nome}</span>)}
+              {CATEGORIAS.map((c) => <span key={c.id}><Emoji e={c.icon} /> {c.nome}</span>)}
             </div>
           </div>
         )}
@@ -96,7 +99,7 @@ export default function Premios({ name, onClose }) {
               ))}
             </div>
             <div key={cat.id} className="premios-cat">
-              <span className="premios-icon">{cat.icon}</span>
+              <span className="premios-icon"><Emoji e={cat.icon} /></span>
               <p className="votacao-pergunta">{cat.nome}</p>
             </div>
             <div className="votacao-nomes">
@@ -120,7 +123,7 @@ export default function Premios({ name, onClose }) {
               const v = vencedores(c.id)
               return (
                 <div key={c.id} className="premio">
-                  <span className="premios-icon">{c.icon}</span>
+                  <span className="premios-icon"><Emoji e={c.icon} /></span>
                   <div>
                     <small>{c.nome}</small>
                     <b>{v.nomes.length ? v.nomes.join(' & ') : 'Ninguém votou 🤷'}</b>
@@ -131,7 +134,7 @@ export default function Premios({ name, onClose }) {
             })}
             {revelados < CATEGORIAS.length ? (
               <button className="cta premios-revelar" onClick={revelar}>
-                🥁 Revelar: {CATEGORIAS[revelados].icon} {CATEGORIAS[revelados].nome}
+                <Ic n="trofeu" /> Revelar: <Emoji e={CATEGORIAS[revelados].icon} /> {CATEGORIAS[revelados].nome}
               </button>
             ) : <p className="votacao-dica">Parabéns aos vencedores! 🎉</p>}
           </div>
