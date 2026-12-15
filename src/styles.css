@@ -575,3 +575,5 @@ body { overscroll-behavior: none; }
 
 /* Posts como cartões */
 .post { margin: 0; border: var(--borda); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); }
+/* A aurora mexe-se para os lados: mais larga que o ecrã para nunca mostrar a borda */
+body::before { left: -15%; right: -15%; }
