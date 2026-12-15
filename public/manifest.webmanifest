@@ -5,8 +5,8 @@
   "description": "A app da passagem de ano: lista, fotos, playlist e jogos.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#14081f",
-  "theme_color": "#14081f",
+  "background_color": "#121010",
+  "theme_color": "#121010",
   "icons": [
     {
       "src": "/icon-192.png",

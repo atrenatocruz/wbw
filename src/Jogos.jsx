@@ -11,7 +11,7 @@ import { online } from './store.js'
 import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
 
-const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
 const temCartas = (g) => Boolean(CARTAS[g.nome]) || g.nome === 'Verdade ou consequência'
 
 export default function Jogos({ name }) {
@@ -54,7 +54,6 @@ export default function Jogos({ name }) {
   return (
     <section>
       <h1>Jogos</h1>
-      <p className="sub">Não sabem o que jogar? Deixa a sorte escolher.</p>
 
       <div className={`slot ${a_rodar ? 'rodar' : ''} ${j && !a_rodar ? 'saiu' : ''}`}>
         <i className="slot-luzes" aria-hidden="true" />

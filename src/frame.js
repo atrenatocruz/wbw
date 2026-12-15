@@ -3,11 +3,11 @@
 export const W = 1080
 export const H = 1350
 
-const PINK = '#ff3ea5'
-const LIME = '#c6ff3d'
-const VIOLET = '#6b4cff'
-const BG = '#14081f'
-const CORES = [PINK, LIME, VIOLET, '#ffd23e', '#3ee0ff']
+const PINK = '#c8412b'
+const LIME = '#d4a24c'
+const VIOLET = '#8a7a5c'
+const BG = '#121010'
+const CORES = [PINK, LIME, VIOLET, '#e8c77a', '#9fb8a8']
 
 function confetti(ctx, pontos) {
   pontos.forEach(([x, y, r], i) => {
@@ -124,7 +124,7 @@ export const MOLDURAS = [
       ctx.font = '120px Bungee'
       sombra(ctx, 'PDA 26/27', W / 2, H - 190, BG, PINK, 6)
       ctx.font = '600 40px Outfit, sans-serif'
-      ctx.fillStyle = '#6a5a7a'
+      ctx.fillStyle = '#7d766a'
       ctx.fillText('31.12.2026 · a melhor noite do ano', W / 2, H - 80)
     },
   },

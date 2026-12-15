@@ -3,12 +3,11 @@ import { EMOJIS, contarFila, listPhotos, listReactions, online, photoUrl, remove
 import { enviarDaGaleria } from './galeria.js'
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
-import Emoji from './Emoji.jsx'
 import Recap, { recapAberto } from './Recap.jsx'
 
 const hora = (d) => d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
 const MEIA_NOITE = new Date(2027, 0, 1)
-const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
 const cor = (n) => CORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length]
 
 // "agora", "há 5 min", ou a hora
@@ -82,12 +81,11 @@ export default function Timeline({ name }) {
   return (
     <section>
       <h1>Timeline</h1>
-      <p className="sub">A noite toda, ao vivo.{fotos?.length > 0 && <> {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}.</>}</p>
+      {fotos?.length > 0 && <p className="sub">{fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}</p>}
 
       {recapAberto() && (
         <button className="recap-entrada" onClick={() => setRecap(true)}>
-          <Emoji e="🎞️" />
-          <span><b>Recap da noite</b><small>As melhores fotos e os vencedores</small></span>
+          <span><b>Recap da noite</b><small>Fotos e vencedores</small></span>
           <Ic n="play" />
         </button>
       )}
@@ -171,7 +169,7 @@ function Post({ f, name, reacoes, reagir, apagar }) {
           onLoad={() => setCarregou(true)}
           draggable="false"
         />
-        {coracao > 0 && <span key={coracao} className="post-coracao"><Emoji e="❤️" /></span>}
+        {coracao > 0 && <span key={coracao} className="post-coracao">❤️</span>}
       </div>
 
       <div className="post-reacoes">
@@ -180,7 +178,7 @@ function Post({ f, name, reacoes, reagir, apagar }) {
           const eu = reacoes.some((r) => r.emoji === e && r.name === name)
           return (
             <button key={e} className={eu ? 'on' : ''} onClick={() => reagir(f, e)}>
-              <span key={eu ? 'on' : 'off'}><Emoji e={e} /></span>{n > 0 && <small>{n}</small>}
+              <span key={eu ? 'on' : 'off'}>{e}</span>{n > 0 && <small>{n}</small>}
             </button>
           )
         })}

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import Emoji from './Emoji.jsx'
 import Logo from './Logo.jsx'
 import Countdown from './Contagem.jsx'
 import Ic from './Ic.jsx'
@@ -13,7 +12,7 @@ const INSTALADA = window.matchMedia('(display-mode: standalone)').matches || nav
 // Mostra o passo de instalar só no telemóvel, no browser, e só uma vez
 const mostrarInstalar = () => (IOS || ANDROID) && !INSTALADA && !localStorage.getItem('wbw-instalar-visto')
 
-const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
 const corDe = (n) => CORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length]
 
 export default function Entrada({ onEnter }) {
@@ -40,7 +39,7 @@ export default function Entrada({ onEnter }) {
   }
   return (
     <div onPointerDown={tocar}>
-      {host && <div className="modo-host"><Emoji e="👑" /> Modo anfitrião</div>}
+      {host && <div className="modo-host"><Ic n="coroa" /> Modo anfitrião</div>}
       {aviso && <div key={aviso.t} className="chegou host-aviso" role="status">{aviso.txt}</div>}
       {passo === 'instalar' ? <Instalar onSeguir={seguir} /> : <Nome onEnter={onEnter} />}
     </div>
@@ -57,11 +56,10 @@ function Nome({ onEnter }) {
   return (
     <form className="entrada" onSubmit={submit}>
       <div className="entrada-logo"><Logo height={150} /></div>
-      <p className="entrada-frase">A app da <b>passagem de ano</b>. Lista, fotos, música e jogos.</p>
       <Countdown />
 
       <label className="entrada-campo">
-        <span className="entrada-avatar" style={{ '--c': nome ? corDe(nome) : '#3a2556' }}>
+        <span className="entrada-avatar" style={{ '--c': nome ? corDe(nome) : '#3a342d' }}>
           {nome ? nome[0].toUpperCase() : '?'}
         </span>
         <input autoFocus maxLength={40} placeholder="Como te chamas?" value={v} onChange={(e) => setV(e.target.value)} />
@@ -69,7 +67,7 @@ function Nome({ onEnter }) {
       <button className="cta entrada-cta" disabled={!nome}>
         Entrar na festa <Ic n="seta" />
       </button>
-      <small className="entrada-nota">O teu nome aparece nas fotos, na lista e nas votações.</small>
+      <small className="entrada-nota">Usa o nome que a malta conhece.</small>
     </form>
   )
 }
@@ -97,7 +95,7 @@ function Instalar({ onSeguir }) {
         <span>PDA 26/27</span>
       </div>
       <h1>Põe a app no ecrã principal</h1>
-      <p className="entrada-frase">Abre em ecrã inteiro, como uma app a sério. Demora 10 segundos.</p>
+      <p className="entrada-frase">Assim abre em ecrã inteiro, sem a barra do browser.</p>
 
       {ANDROID && pedido ? (
         <button className="cta entrada-cta" onClick={instalar}>

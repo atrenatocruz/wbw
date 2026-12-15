@@ -3,7 +3,7 @@ import { listNames } from './store.js'
 import { Confetti } from './Lista.jsx'
 import Ic from './Ic.jsx'
 
-const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
 const R = 150
 
 // Roleta com os nomes de quem está na festa: quem sair, bebe (ou joga)
@@ -74,20 +74,20 @@ export default function Roleta({ name, onClose }) {
         >
           {nomes.map((n, i) => (
             <g key={n}>
-              <path d={fatia(i)} fill={CORES[i % CORES.length]} stroke="#14081f" strokeWidth="2" />
+              <path d={fatia(i)} fill={CORES[i % CORES.length]} stroke="#121010" strokeWidth="2" />
               <text
                 transform={`rotate(${i * a + a / 2}) translate(0 -${R - 14}) rotate(-90)`}
                 textAnchor="end"
                 dominantBaseline="middle"
                 fontSize={nomes.length > 16 ? 11 : 14}
                 fontWeight="600"
-                fill="#14081f"
+                fill="#121010"
               >
                 {n.length > 12 ? `${n.slice(0, 11)}…` : n}
               </text>
             </g>
           ))}
-          <circle r="26" fill="#14081f" stroke="#fff" strokeWidth="4" />
+          <circle r="26" fill="#121010" stroke="#fff" strokeWidth="4" />
         </svg>
         <button className="roleta-centro" onClick={rodar} disabled={a_rodar || nomes.length < 2}>
           {a_rodar ? '…' : 'GIRA'}

@@ -40,8 +40,8 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
       c.height = 160
       const ctx = c.getContext('2d')
       const g = ctx.createLinearGradient(0, 0, 128, 160)
-      g.addColorStop(0, '#6b4cff')
-      g.addColorStop(1, '#ff3ea5')
+      g.addColorStop(0, '#8a7a5c')
+      g.addColorStop(1, '#c8412b')
       ctx.fillStyle = g
       ctx.fillRect(0, 0, 128, 160)
       ctx.drawImage(o, 0, 0, 128, 160)

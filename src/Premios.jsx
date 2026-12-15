@@ -52,6 +52,7 @@ export default function Premios({ name, onClose }) {
 
   const votar = async (c, alvo) => {
     setDados((d) => ({ ...d, votos: [...d.votos.filter((v) => !(v.categoria === c && v.eleitor === name)), { categoria: c, eleitor: name, alvo }] }))
+    setFesta(Date.now())
     setTimeout(() => setPasso((p) => Math.min(p + 1, CATEGORIAS.length)), 350)
     try { await votarPremio(c, name, alvo) } catch { setErro('O voto não foi. Tenta outra vez.'); carregar() }
   }

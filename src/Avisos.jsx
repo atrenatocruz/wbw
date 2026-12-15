@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { VAPID, guardarSub } from './store.js'
-import Emoji from './Emoji.jsx'
 import Ic from './Ic.jsx'
 
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
@@ -42,10 +41,10 @@ export default function Avisos({ name }) {
 
   return (
     <div className="avisos">
-      <Emoji e="🔔" />
+      <span className="avisos-ic"><Ic n="sino" /></span>
       <div>
         <b>Ativa os avisos</b>
-        <small>Desafios surpresa, prémios e o recap da noite.</small>
+        <small>Sabes logo quando há desafio novo ou prémios.</small>
         {erro && <small className="erro">{erro}</small>}
       </div>
       <button className="cta" onClick={ativar}>Ativar</button>

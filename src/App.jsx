@@ -9,9 +9,9 @@ import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
 import { desafioAgora } from './desafios.js'
 import Countdown from './Contagem.jsx'
 import Entrada from './Entrada.jsx'
+import MeiaNoite from './MeiaNoite.jsx'
 import { entrar, processarFila, subscribe } from './store.js'
 import Ic from './Ic.jsx'
-import Emoji from './Emoji.jsx'
 
 // Ícones de linha (estilo apps atuais), desenhados à mão em SVG
 const ICONES = {
@@ -51,7 +51,7 @@ function useDesafio() {
   return [d, visto]
 }
 
-const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
 const corDe = (n) => CORES[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length]
 
 // true quando a página já não está no topo (o cabeçalho ganha fundo)
@@ -139,7 +139,7 @@ export default function App() {
   const popDesafio = novoDesafio && (
         <div className="desafio-fundo">
           <div className="desafio-pop">
-            <span className="desafio-icon"><Emoji e="🔥" /></span>
+            <span className="desafio-icon"><Ic n="alvo" /></span>
             <small>Desafio surpresa</small>
             <p>{novoDesafio.txt}</p>
             <button className="cta" onClick={() => { setDesafio(novoDesafio); vistoDesafio(); abrirCamara() }}><Ic n="camara" /> Aceitar</button>
@@ -169,7 +169,7 @@ export default function App() {
           onClick={() => { if (confirm(`Estás como ${name}. Mudar de nome?`)) { localStorage.removeItem('wbw-name'); setName('') } }}
         >
           {name.trim()[0]?.toUpperCase()}
-          {localStorage.getItem('wbw-host') === '1' && <span className="me-coroa" title="Modo anfitrião"><Emoji e="👑" /></span>}
+          {localStorage.getItem('wbw-host') === '1' && <span className="me-coroa" title="Modo anfitrião"><Ic n="coroa" /></span>}
         </button>
       </header>
       <main key={tab} className={`troca ${dir}`}>
@@ -177,7 +177,8 @@ export default function App() {
       </main>
       {tab !== 'musica' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
       {popDesafio}
-      {chegou && <div key={chegou} className="chegou" role="status"><Emoji e="🎉" /> <b>{chegou}</b> chegou à festa!</div>}
+      <MeiaNoite onFoto={abrirCamara} />
+      {chegou && <div key={chegou} className="chegou" role="status"><b>{chegou}</b> chegou à festa</div>}
       <nav className={`tabs ${encolhido ? 'mini' : ''}`}>
         <div className="tabs-pilula" onClickCapture={(e) => { if (encolhido) { e.stopPropagation(); setAberto(true) } }}>
           {TABS.map((t) => (

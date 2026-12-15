@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react'
 import { addItem, addNeed, listItems, listNeeds, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
-import Emoji from './Emoji.jsx'
 import Avisos from './Avisos.jsx'
 
 const CATS = [
-  { id: 'comida', label: 'Comida', icon: '🍕', cor: '#ff3ea5' },
-  { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#c6ff3d' },
-  { id: 'doces', label: 'Doces', icon: '🍰', cor: '#ffd23e' },
-  { id: 'gelo', label: 'Gelo e copos', icon: '🧊', cor: '#3ee0ff' },
-  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#6b4cff' },
+  { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
+  { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#d4a24c' },
+  { id: 'doces', label: 'Doces', icon: '🍰', cor: '#e8c77a' },
+  { id: 'gelo', label: 'Gelo e copos', icon: '🧊', cor: '#9fb8a8' },
+  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#8a7a5c' },
 ]
 const catDe = (id) => CATS.find((c) => c.id === id) || CATS[4]
 
@@ -91,7 +90,7 @@ export default function Lista({ name }) {
 
   return (
     <section>
-      <h1>Quem traz o quê?</h1>
+      <h1>Quem traz o <em>quê?</em></h1>
       <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse' : 'pessoas já disseram'} o que traz</p>
 
       <Avisos name={name} />
@@ -101,7 +100,7 @@ export default function Lista({ name }) {
           const n = items.filter((i) => i.category === c.id).length
           return (
             <div key={c.id} className={`cat-tile ${n ? '' : 'vazia'}`} style={{ '--cor': c.cor }}>
-              <span><Emoji e={c.icon} /></span>
+              <span><Ic n={`cat-${c.id}`} /></span>
               <b>{n || 'falta!'}</b>
             </div>
           )
@@ -121,7 +120,7 @@ export default function Lista({ name }) {
             const dono = donoDe(n)
             return (
               <div key={n.id} className={`falta ${dono ? 'feita' : ''}`}>
-                <span className="falta-icon"><Emoji e={catDe(n.category).icon} /></span>
+                <span className="falta-icon"><Ic n={`cat-${catDe(n.category).id}`} /></span>
                 <span className="what">{n.item}</span>
                 {dono ? (
                   <span className="falta-dono"><Ic n="check" /> {dono.name}</span>
@@ -149,7 +148,7 @@ export default function Lista({ name }) {
         <div className="chips">
           {CATS.map((c) => (
             <button type="button" key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
-              <Emoji e={c.icon} /> {c.label}
+              <Ic n={`cat-${c.id}`} /> {c.label}
             </button>
           ))}
         </div>
@@ -170,7 +169,7 @@ export default function Lista({ name }) {
         if (!rows.length) return null
         return (
           <div key={c.id} className="cat" style={{ '--cor': c.cor }}>
-            <h3><Emoji e={c.icon} /> {c.label} <span>{rows.length}</span></h3>
+            <h3>{c.label} <span>{rows.length}</span></h3>
             {rows.map((r) => (
               <div key={r.id} className="card">
                 <span className="avatar">{r.name.trim()[0]?.toUpperCase()}</span>
@@ -208,7 +207,8 @@ export default function Lista({ name }) {
   )
 }
 
-const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
+const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
+const DOURADOS = ['#d4a24c', '#e8c77a', '#f3ead8', '#b8862f', '#c8412b']
 export function Confetti() {
   return (
     <div className="confetti" aria-hidden="true">
@@ -217,7 +217,7 @@ export function Confetti() {
           key={i}
           style={{
             left: `${Math.random() * 100}%`,
-            background: CORES[i % CORES.length],
+            background: DOURADOS[i % DOURADOS.length],
             animationDelay: `${Math.random() * 0.3}s`,
             animationDuration: `${1 + Math.random()}s`,
             transform: `rotate(${Math.random() * 360}deg)`,

@@ -175,12 +175,12 @@ async function imagemRecap(d) {
   c.width = W; c.height = H
   const g = c.getContext('2d')
   const fundo = g.createLinearGradient(0, 0, 0, H)
-  fundo.addColorStop(0, '#3a1060'); fundo.addColorStop(.45, '#14081f'); fundo.addColorStop(1, '#14081f')
+  fundo.addColorStop(0, '#2a2420'); fundo.addColorStop(.45, '#121010'); fundo.addColorStop(1, '#121010')
   g.fillStyle = fundo; g.fillRect(0, 0, W, H)
   g.textAlign = 'center'
 
-  g.fillStyle = '#c6ff3d'; g.font = '84px Bungee'; g.fillText('PDA 26/27', W / 2, 190)
-  g.fillStyle = '#b9a6d6'; g.font = '600 40px Outfit'; g.fillText('RECAP DA NOITE', W / 2, 260)
+  g.fillStyle = '#d4a24c'; g.font = '84px Bungee'; g.fillText('PDA 26/27', W / 2, 190)
+  g.fillStyle = '#a89f8e'; g.font = '600 40px Outfit'; g.fillText('RECAP DA NOITE', W / 2, 260)
 
   let y = 320
   const capa = d.top[0] || d.fotografo?.capa
@@ -193,7 +193,7 @@ async function imagemRecap(d) {
       g.beginPath(); g.roundRect(fx, y, fw, fh, 48); g.clip()
       g.drawImage(img, fx + (fw - img.width * esc) / 2, y + (fh - img.height * esc) / 2, img.width * esc, img.height * esc)
       g.restore()
-      g.strokeStyle = '#ff3ea5'; g.lineWidth = 8
+      g.strokeStyle = '#c8412b'; g.lineWidth = 8
       g.beginPath(); g.roundRect(fx, y, fw, fh, 48); g.stroke()
       y += fh + 60
     } catch { y += 40 }
@@ -202,19 +202,19 @@ async function imagemRecap(d) {
   const nums = [[d.numeros.fotos, 'fotos'], [d.numeros.pessoas, 'pessoas'], [d.numeros.reacoes, 'reações']]
   nums.forEach(([n, t], k) => {
     const x = W / 2 + (k - 1) * 300
-    g.fillStyle = '#ff3ea5'; g.font = '96px Bungee'; g.fillText(String(n), x, y + 90)
-    g.fillStyle = '#b9a6d6'; g.font = '600 36px Outfit'; g.fillText(t, x, y + 140)
+    g.fillStyle = '#c8412b'; g.font = '96px Bungee'; g.fillText(String(n), x, y + 90)
+    g.fillStyle = '#a89f8e'; g.font = '600 36px Outfit'; g.fillText(t, x, y + 140)
   })
   y += 220
 
   g.font = '600 40px Outfit'
   d.vencedores.slice(0, 4).forEach((v) => {
-    g.fillStyle = '#b9a6d6'; g.fillText(v.nome, W / 2, y)
+    g.fillStyle = '#a89f8e'; g.fillText(v.nome, W / 2, y)
     g.fillStyle = '#ffffff'; g.font = '800 46px Outfit'; g.fillText(v.quem, W / 2, y + 54)
     g.font = '600 40px Outfit'
     y += 120
   })
 
-  g.fillStyle = '#c6ff3d'; g.font = '56px Bungee'; g.fillText('FELIZ 2027!', W / 2, H - 110)
+  g.fillStyle = '#d4a24c'; g.font = '56px Bungee'; g.fillText('FELIZ 2027!', W / 2, H - 110)
   return new Promise((r) => c.toBlob(r, 'image/png'))
 }
