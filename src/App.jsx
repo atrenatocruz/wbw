@@ -5,11 +5,19 @@ import Jogos from './Jogos.jsx'
 import Timeline from './Timeline.jsx'
 import Logo from './Logo.jsx'
 
+// Ícones de linha (estilo apps atuais), desenhados à mão em SVG
+const ICONES = {
+  lista: <><path d="M9 6h11M9 12h11M9 18h11" /><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5" /></>,
+  foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
+  timeline: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.5" /></>,
+  jogos: <><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.2" /><circle cx="15" cy="15" r="1.2" /><circle cx="15" cy="9" r="1.2" /><circle cx="9" cy="15" r="1.2" /></>,
+}
+
 const TABS = [
-  { id: 'lista', label: 'Lista', icon: '🍾' },
-  { id: 'foto', label: 'Foto', icon: '📸' },
-  { id: 'timeline', label: 'Timeline', icon: '🎞️' },
-  { id: 'jogos', label: 'Jogos', icon: '🎲' },
+  { id: 'lista', label: 'Lista' },
+  { id: 'foto', label: 'Foto' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'jogos', label: 'Jogos' },
 ]
 
 export default function App() {
@@ -35,8 +43,8 @@ export default function App() {
       <nav className="tabs">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-            <span>{t.icon}</span>
-            {t.label}
+            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONES[t.id]}</svg>
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>
