@@ -92,7 +92,7 @@ export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
   const [tab, setTab] = useState(() => {
     const q = new URLSearchParams(location.search)
-    return q.has('recap') ? 'timeline' : q.has('premios') ? 'jogos' : 'lista'
+    return q.has('recap') || q.has('timeline') ? 'timeline' : q.has('premios') ? 'jogos' : 'lista'
   })
   const [anterior, setAnterior] = useState('lista') // para onde volta ao fechar a câmara
   const som = useSpotify()

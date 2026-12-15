@@ -1,6 +1,6 @@
 // Manda um aviso (web push) a todos os telemóveis subscritos.
 // Só a base de dados a chama (horário com pg_cron e quando o anfitrião muda os prémios).
-// POST { titulo, texto, url }  com o cabeçalho x-segredo
+// POST { titulo, texto, url, para? }  com o cabeçalho x-segredo (para = só para essa pessoa)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
@@ -12,11 +12,13 @@ Deno.serve(async (req) => {
   const c = Object.fromEntries((cfg ?? []).map((r) => [r.chave, r.valor]))
   if (!c.segredo || req.headers.get('x-segredo') !== c.segredo) return new Response('não', { status: 401 })
 
-  const { titulo, texto, url } = await req.json()
+  const { titulo, texto, url, para } = await req.json()
   webpush.setVapidDetails('https://pda2627.vercel.app', c.vapid_publica, c.vapid_privada)
   const msg = JSON.stringify({ titulo, texto, url: url || '/' })
 
-  const { data: subs } = await sb.from('push_subs').select('endpoint, sub')
+  let q = sb.from('push_subs').select('endpoint, sub')
+  if (para) q = q.eq('name', para)
+  const { data: subs } = await q
   let ok = 0
   const mortos: string[] = []
   await Promise.all((subs ?? []).map(async (s) => {
