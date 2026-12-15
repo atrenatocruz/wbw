@@ -26,6 +26,30 @@ export async function addItem(row) {
   if (error) throw error
 }
 
+export async function updateItem(id, patch) {
+  if (!sb) return writeLocal(readLocal().map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  const { error } = await sb.from('items').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+// Coisas que faltam (só com Supabase)
+export async function listNeeds() {
+  if (!sb) return []
+  const { data, error } = await sb.from('needs').select('*').order('created_at')
+  if (error) throw error
+  return data
+}
+
+export async function addNeed(row) {
+  const { error } = await sb.from('needs').insert(row)
+  if (error) throw error
+}
+
+export async function removeNeed(id) {
+  const { error } = await sb.from('needs').delete().eq('id', id)
+  if (error) throw error
+}
+
 export async function removeItem(id) {
   if (!sb) return writeLocal(readLocal().filter((r) => r.id !== id))
   const { error } = await sb.from('items').delete().eq('id', id)
@@ -88,4 +112,22 @@ export async function listNames() {
   if (!sb) return []
   const [a, b] = await Promise.all([sb.from('items').select('name'), sb.from('photos').select('name')])
   return [...(a.data || []), ...(b.data || [])].map((r) => r.name)
+}
+
+// Spotify do anfitrião (via função no servidor)
+export async function spotify(body) {
+  const r = await fetch(`${url}/functions/v1/spotify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: key },
+    body: JSON.stringify(body),
+  })
+  const d = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(d.erro || 'erro')
+  return d
+}
+
+export async function listMusicas() {
+  const { data, error } = await sb.from('musicas').select('*').order('created_at', { ascending: false }).limit(30)
+  if (error) throw error
+  return data
 }

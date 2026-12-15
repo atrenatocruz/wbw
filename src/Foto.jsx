@@ -147,10 +147,11 @@ export default function Foto({ name, disparo }) {
 
       <video ref={video} className="video-oculto" playsInline muted />
       {estado === 'sem-camara' ? (
-        <div className="foto-vazia">
+        <label className="foto-vazia">
           <span>📸</span>
-          Sem acesso à câmara. Usa o botão abaixo.
-        </div>
+          Sem acesso à câmara.<br />Toca aqui para tirar foto.
+          <input ref={ficheiro} type="file" accept="image/*" capture="environment" onChange={escolher} hidden />
+        </label>
       ) : (
         <div
           className="visor"
@@ -178,12 +179,6 @@ export default function Foto({ name, disparo }) {
         ))}
       </div>
 
-      {estado === 'sem-camara' && (
-        <label className="cta enviar-tl">
-          📸 Tirar foto
-          <input ref={ficheiro} type="file" accept="image/*" capture="environment" onChange={escolher} hidden />
-        </label>
-      )}
 
       {estado === 'foto' && (
         <div className="foto-barra">

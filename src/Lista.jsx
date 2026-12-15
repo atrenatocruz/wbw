@@ -1,39 +1,61 @@
 import { useEffect, useState } from 'react'
-import { addItem, listItems, online, removeItem, subscribe } from './store.js'
+import { addItem, addNeed, listItems, listNeeds, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
 
 const CATS = [
-  { id: 'comida', label: 'Comida', icon: '🍕' },
-  { id: 'bebida', label: 'Bebidas', icon: '🍾' },
-  { id: 'doces', label: 'Doces', icon: '🍰' },
-  { id: 'gelo', label: 'Gelo e copos', icon: '🧊' },
-  { id: 'outros', label: 'Outros', icon: '🎉' },
+  { id: 'comida', label: 'Comida', icon: '🍕', cor: '#ff3ea5' },
+  { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#c6ff3d' },
+  { id: 'doces', label: 'Doces', icon: '🍰', cor: '#ffd23e' },
+  { id: 'gelo', label: 'Gelo e copos', icon: '🧊', cor: '#3ee0ff' },
+  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#6b4cff' },
 ]
+const catDe = (id) => CATS.find((c) => c.id === id) || CATS[4]
+
+// Modo anfitrião: abre a app uma vez com ?anfitriao no link
+if (new URLSearchParams(location.search).has('anfitriao')) localStorage.setItem('wbw-host', '1')
+const anfitriao = localStorage.getItem('wbw-host') === '1'
+
+// Palavras "a sério" de um texto, sem acentos nem números (para apanhar repetidos)
+const VAZIAS = ['garrafa', 'garrafas', 'pacote', 'pacotes', 'caixa', 'caixas', 'litro', 'litros', 'saco', 'sacos', 'para', 'com', 'umas', 'uns', 'muito', 'muitos']
+const palavras = (t) =>
+  t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z\s]/g, ' ')
+    .split(/\s+/).filter((w) => w.length >= 4 && !VAZIAS.includes(w))
+const parecido = (a, b) => palavras(a).some((x) => palavras(b).some((y) => x.slice(0, 4) === y.slice(0, 4) && (x.startsWith(y) || y.startsWith(x))))
 
 export default function Lista({ name }) {
   const [items, setItems] = useState([])
+  const [needs, setNeeds] = useState([])
   const [item, setItem] = useState('')
   const [cat, setCat] = useState('comida')
+  const [falta, setFalta] = useState('')
+  const [editar, setEditar] = useState(null) // { id, txt }
   const [erro, setErro] = useState('')
   const [confetti, setConfetti] = useState(0)
 
   const load = () => listItems().then(setItems).catch(() => setErro('Não deu para carregar a lista.'))
+  const loadNeeds = () => listNeeds().then(setNeeds).catch(() => {})
   useEffect(() => {
     load()
-    return subscribe(load)
+    loadNeeds()
+    const a = subscribe(load)
+    const b = subscribe(loadNeeds, 'needs')
+    return () => { a(); b() }
   }, [])
 
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!item.trim()) return
+  const guardar = async (row) => {
     try {
-      await addItem({ name, item: item.trim(), category: cat })
-      setItem('')
+      await addItem(row)
       setErro('')
       setConfetti(Date.now())
       load()
+      return true
     } catch {
       setErro('Não deu para guardar. Tenta outra vez.')
     }
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (item.trim() && (await guardar({ name, item: item.trim(), category: cat }))) setItem('')
   }
 
   const apagar = async (id) => {
@@ -41,13 +63,80 @@ export default function Lista({ name }) {
     load()
   }
 
+  const gravarEdicao = async (e) => {
+    e.preventDefault()
+    const txt = editar.txt.trim()
+    if (txt) await updateItem(editar.id, { item: txt }).catch(() => setErro('Não deu para editar.'))
+    setEditar(null)
+    load()
+  }
+
+  const juntarFalta = async (e) => {
+    e.preventDefault()
+    if (!falta.trim()) return
+    await addNeed({ item: falta.trim(), category: cat }).catch(() => setErro('Não deu para guardar.'))
+    setFalta('')
+    loadNeeds()
+  }
+
   const pessoas = new Set(items.map((i) => i.name.toLowerCase())).size
-  const faltam = CATS.filter((c) => !items.some((i) => i.category === c.id))
+  const donoDe = (n) => items.find((i) => i.need_id === n.id)
+  const cobertas = needs.filter(donoDe).length
+  const repetidos = item.trim() ? items.filter((i) => parecido(item, i.item)).slice(0, 3) : []
 
   return (
     <section>
       <h1>Quem traz<br />o quê?</h1>
       <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse' : 'pessoas já disseram'} o que traz</p>
+
+      <div className="cats-resumo">
+        {CATS.map((c) => {
+          const n = items.filter((i) => i.category === c.id).length
+          return (
+            <div key={c.id} className={`cat-tile ${n ? '' : 'vazia'}`} style={{ '--cor': c.cor }}>
+              <span>{c.icon}</span>
+              <b>{n || 'falta!'}</b>
+            </div>
+          )
+        })}
+      </div>
+
+      {(needs.length > 0 || anfitriao) && (
+        <div className="faltas">
+          <div className="faltas-topo">
+            <h3>🎯 Falta trazer</h3>
+            {needs.length > 0 && <span>{cobertas}/{needs.length}</span>}
+          </div>
+          {needs.length > 0 && (
+            <div className="barra"><i style={{ width: `${(cobertas / needs.length) * 100}%` }} /></div>
+          )}
+          {needs.map((n) => {
+            const dono = donoDe(n)
+            return (
+              <div key={n.id} className={`falta ${dono ? 'feita' : ''}`}>
+                <span className="falta-icon">{catDe(n.category).icon}</span>
+                <span className="what">{n.item}</span>
+                {dono ? (
+                  <span className="falta-dono">✅ {dono.name}</span>
+                ) : (
+                  <button className="cta mini" onClick={() => guardar({ name, item: n.item, category: n.category, need_id: n.id })}>
+                    Eu levo
+                  </button>
+                )}
+                {anfitriao && (
+                  <button className="x" aria-label="Tirar da lista" onClick={() => removeNeed(n.id).then(loadNeeds)}>×</button>
+                )}
+              </div>
+            )
+          })}
+          {anfitriao && (
+            <form className="row" onSubmit={juntarFalta}>
+              <input maxLength={80} placeholder={`O que falta? (${catDe(cat).label})`} value={falta} onChange={(e) => setFalta(e.target.value)} />
+              <button className="cta" disabled={!falta.trim()}>+</button>
+            </form>
+          )}
+        </div>
+      )}
 
       <form className="add" onSubmit={submit}>
         <div className="chips">
@@ -61,27 +150,39 @@ export default function Lista({ name }) {
           <input maxLength={80} placeholder="Ex: 2 garrafas de espumante" value={item} onChange={(e) => setItem(e.target.value)} />
           <button className="cta" disabled={!item.trim()}>Eu levo!</button>
         </div>
+        {repetidos.length > 0 && (
+          <p className="repetido">
+            👀 Já há quem traga: {repetidos.map((r) => `${r.item} (${r.name})`).join(', ')}
+          </p>
+        )}
         {erro && <p className="erro">{erro}</p>}
       </form>
-
-      {faltam.length > 0 && items.length > 0 && (
-        <div className="aviso">
-          ⚠️ Ainda ninguém traz: {faltam.map((c) => `${c.icon} ${c.label}`).join(', ')}
-        </div>
-      )}
 
       {CATS.map((c) => {
         const rows = items.filter((i) => i.category === c.id)
         if (!rows.length) return null
         return (
-          <div key={c.id} className="cat">
+          <div key={c.id} className="cat" style={{ '--cor': c.cor }}>
             <h3>{c.icon} {c.label} <span>{rows.length}</span></h3>
-            {rows.map((r, n) => (
-              <div key={r.id} className={`card ${n % 2 ? 'alt' : ''}`}>
-                <span className="who">{r.name}</span>
-                <span className="what">{r.item}</span>
-                {r.name === name && (
-                  <button className="x" aria-label="Apagar" onClick={() => apagar(r.id)}>×</button>
+            {rows.map((r) => (
+              <div key={r.id} className="card">
+                <span className="avatar">{r.name.trim()[0]?.toUpperCase()}</span>
+                {editar?.id === r.id ? (
+                  <form className="editar" onSubmit={gravarEdicao}>
+                    <input autoFocus maxLength={80} value={editar.txt} onChange={(e) => setEditar({ ...editar, txt: e.target.value })} />
+                    <button className="cta mini">OK</button>
+                  </form>
+                ) : (
+                  <span className="card-txt">
+                    <span className="what">{r.item}</span>
+                    <span className="who">{r.name}</span>
+                  </span>
+                )}
+                {r.name === name && editar?.id !== r.id && (
+                  <>
+                    <button className="x" aria-label="Editar" onClick={() => setEditar({ id: r.id, txt: r.item })}>✎</button>
+                    <button className="x" aria-label="Apagar" onClick={() => apagar(r.id)}>×</button>
+                  </>
                 )}
               </div>
             ))}

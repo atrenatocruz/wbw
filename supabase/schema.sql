@@ -60,3 +60,53 @@ create policy "adicionar reacoes" on public.reactions for insert with check (tru
 create policy "apagar reacoes" on public.reactions for delete using (true);
 grant select, insert, delete on public.reactions to anon, authenticated;
 alter publication supabase_realtime add table public.reactions;
+
+-- Coisas que faltam (o anfitrião põe, os amigos dizem "Eu levo")
+create table public.needs (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  item text not null check (char_length(item) between 1 and 80),
+  category text not null default 'outros'
+);
+alter table public.needs enable row level security;
+create policy "ler faltas" on public.needs for select using (true);
+create policy "adicionar faltas" on public.needs for insert with check (true);
+create policy "apagar faltas" on public.needs for delete using (true);
+grant select, insert, delete on public.needs to anon, authenticated;
+alter publication supabase_realtime add table public.needs;
+
+-- Ligar um item a uma falta, e poder editar itens
+alter table public.items add column need_id uuid references public.needs(id) on delete set null;
+create policy "editar" on public.items for update using (true) with check (true);
+grant update on public.items to anon, authenticated;
+
+-- Spotify (ver supabase/functions/spotify). Tokens só acessíveis pelo servidor.
+create table public.spotify_conta (
+  id int primary key default 1 check (id = 1),
+  client_id text,
+  playlist_id text,
+  chave text not null default replace(gen_random_uuid()::text, '-', ''),
+  refresh_token text,
+  access_token text,
+  expires_at timestamptz
+);
+alter table public.spotify_conta enable row level security;
+revoke all on public.spotify_conta from anon, authenticated;
+grant select, update on public.spotify_conta to service_role;
+insert into public.spotify_conta (id) values (1);
+
+create table public.musicas (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 40),
+  uri text not null,
+  titulo text not null,
+  artista text not null,
+  imagem text,
+  destino text not null check (destino in ('playlist', 'fila'))
+);
+alter table public.musicas enable row level security;
+create policy "ler musicas" on public.musicas for select using (true);
+grant select on public.musicas to anon, authenticated;
+grant select, insert on public.musicas to service_role;
+alter publication supabase_realtime add table public.musicas;

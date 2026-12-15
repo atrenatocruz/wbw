@@ -4,18 +4,22 @@ import Foto from './Foto.jsx'
 import Jogos from './Jogos.jsx'
 import Timeline from './Timeline.jsx'
 import Logo from './Logo.jsx'
+import Musica from './Musica.jsx'
+import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
 
 // Ícones de linha (estilo apps atuais), desenhados à mão em SVG
 const ICONES = {
   lista: <><path d="M9 6h11M9 12h11M9 18h11" /><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5" /></>,
   foto: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   timeline: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m3 16 5-5 4 4 3-3 6 6" /><circle cx="15.5" cy="8.5" r="1.5" /></>,
+  musica: <><path d="M9 18V5l11-2v13" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></>,
   jogos: <><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.2" /><circle cx="15" cy="15" r="1.2" /><circle cx="15" cy="9" r="1.2" /><circle cx="9" cy="15" r="1.2" /></>,
 }
 
 const TABS = [
   { id: 'lista', label: 'Lista' },
   { id: 'timeline', label: 'Timeline' },
+  { id: 'musica', label: 'Playlist' },
   { id: 'jogos', label: 'Jogos' },
 ]
 
@@ -23,6 +27,7 @@ export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
   const [tab, setTab] = useState('lista')
   const [disparo, setDisparo] = useState(0)
+  const som = useSpotify()
 
   if (!name) return <Entrada onEnter={(n) => { localStorage.setItem('wbw-name', n); setName(n) }} />
 
@@ -38,8 +43,9 @@ export default function App() {
         </div>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos name={name} /> : <Timeline name={name} />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
       </main>
+      {tab !== 'musica' && tab !== 'foto' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
       <nav className="tabs">
         <div className="tabs-pilula">
           {TABS.map((t) => (
