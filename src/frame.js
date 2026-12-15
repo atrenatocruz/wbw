@@ -97,9 +97,13 @@ export const MOLDURAS = [
         x += ctx.measureText(t).width
       })
       ctx.textAlign = 'center'
-      ctx.font = '600 40px Outfit, sans-serif'
       ctx.fillStyle = BG
-      ctx.fillText('🤲 ⬆️⬇️ passagem de ano mais six seven de sempre', W / 2, H - 40)
+      // Reduz a letra até caber (os emojis têm larguras diferentes em cada telemóvel)
+      const frase = '🤲 passagem de ano mais six seven de sempre'
+      let f = 40
+      do ctx.font = `600 ${f--}px Outfit, sans-serif`
+      while (ctx.measureText(frase).width > W - 100 && f > 20)
+      ctx.fillText(frase, W / 2, H - 40)
     },
   },
   {
@@ -156,14 +160,11 @@ export async function camada(m) {
 }
 
 // Desenha a fonte (vídeo, imagem ou canvas) dentro do buraco e a moldura por cima.
-// escala < 1 serve para a pré-visualização ao vivo ficar leve.
-export function compor(canvas, fonte, m, overlay, { escala = 1, espelho = false } = {}) {
-  const cw = Math.round(W * escala)
-  const ch = Math.round(H * escala)
-  if (canvas.width !== cw) canvas.width = cw
-  if (canvas.height !== ch) canvas.height = ch
+// Sempre em resolução total para as letras ficarem nítidas no ecrã.
+export function compor(canvas, fonte, m, overlay, { espelho = false } = {}) {
+  if (canvas.width !== W) canvas.width = W
+  if (canvas.height !== H) canvas.height = H
   const ctx = canvas.getContext('2d')
-  ctx.setTransform(escala, 0, 0, escala, 0, 0)
   const b = m.buraco
   const fw = fonte.videoWidth || fonte.width
   const fh = fonte.videoHeight || fonte.height

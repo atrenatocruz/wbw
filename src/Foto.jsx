@@ -35,7 +35,7 @@ export default function Foto({ name }) {
       video.current.srcObject = s
       await video.current.play()
       const loop = () => {
-        compor(canvas.current, video.current, m, overlay, { escala: 0.5, espelho: frente })
+        compor(canvas.current, video.current, m, overlay, { espelho: frente })
         raf = requestAnimationFrame(loop)
       }
       loop()
