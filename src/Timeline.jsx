@@ -4,6 +4,7 @@ import { enviarDaGaleria } from './galeria.js'
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Emoji from './Emoji.jsx'
+import Recap, { recapAberto } from './Recap.jsx'
 
 const hora = (d) => d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
 const MEIA_NOITE = new Date(2027, 0, 1)
@@ -24,6 +25,7 @@ export default function Timeline({ name }) {
   const [aEnviar, setAEnviar] = useState(0)
   const [erro, setErro] = useState('')
   const [naFila, setNaFila] = useState(0)
+  const [recap, setRecap] = useState(() => new URLSearchParams(location.search).has('recap') && recapAberto())
 
   const load = () => listPhotos().then(setFotos).catch(() => { setErro('Não deu para carregar as fotos.'); setFotos((x) => x || []) })
   const loadReacoes = () => listReactions().then(setReacoes).catch(() => {})
@@ -81,6 +83,15 @@ export default function Timeline({ name }) {
     <section>
       <h1>Timeline</h1>
       <p className="sub">A noite toda, ao vivo.{fotos?.length > 0 && <> {fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}.</>}</p>
+
+      {recapAberto() && (
+        <button className="recap-entrada" onClick={() => setRecap(true)}>
+          <Emoji e="🎞️" />
+          <span><b>Recap da noite</b><small>As melhores fotos e os vencedores</small></span>
+          <Ic n="play" />
+        </button>
+      )}
+      {recap && <Recap onClose={() => setRecap(false)} />}
 
       <label className="cta enviar">
         {aEnviar ? `A enviar ${aEnviar}…` : <><Ic n="mais" /> Adicionar fotos</>}

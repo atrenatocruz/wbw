@@ -23,7 +23,7 @@ export default function Jogos({ name }) {
   const [roleta, setRoleta] = useState(false)
   const [votacao, setVotacao] = useState(false)
   const [mimica, setMimica] = useState(false)
-  const [premios, setPremios] = useState(false)
+  const [premios, setPremios] = useState(() => new URLSearchParams(location.search).has('premios'))
   const faseP = fasePremios('auto')
 
   // Slot machine: troca de jogo cada vez mais devagar até parar

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Emoji from './Emoji.jsx'
 import Logo from './Logo.jsx'
 import Countdown from './Contagem.jsx'
 import Ic from './Ic.jsx'
@@ -21,7 +22,29 @@ export default function Entrada({ onEnter }) {
     localStorage.setItem('wbw-instalar-visto', '1')
     setPasso('nome')
   }
-  return passo === 'instalar' ? <Instalar onSeguir={seguir} /> : <Nome onEnter={onEnter} />
+  // 6 toques seguidos em qualquer sítio ligam/desligam o modo anfitrião
+  const [host, setHost] = useState(() => localStorage.getItem('wbw-host') === '1')
+  const [aviso, setAviso] = useState(null)
+  const toques = useRef([])
+  const tocar = () => {
+    const agora = Date.now()
+    toques.current = [...toques.current.filter((t) => agora - t < 2500), agora]
+    if (toques.current.length < 6) return
+    toques.current = []
+    const novo = !host
+    if (novo) localStorage.setItem('wbw-host', '1')
+    else localStorage.removeItem('wbw-host')
+    setHost(novo)
+    setAviso({ t: agora, txt: novo ? 'Modo anfitrião ligado' : 'Modo anfitrião desligado' })
+    navigator.vibrate?.(novo ? [80, 60, 80] : 60)
+  }
+  return (
+    <div onPointerDown={tocar}>
+      {host && <div className="modo-host"><Emoji e="👑" /> Modo anfitrião</div>}
+      {aviso && <div key={aviso.t} className="chegou host-aviso" role="status">{aviso.txt}</div>}
+      {passo === 'instalar' ? <Instalar onSeguir={seguir} /> : <Nome onEnter={onEnter} />}
+    </div>
+  )
 }
 
 function Nome({ onEnter }) {

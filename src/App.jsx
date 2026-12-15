@@ -9,7 +9,7 @@ import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
 import { desafioAgora } from './desafios.js'
 import Countdown from './Contagem.jsx'
 import Entrada from './Entrada.jsx'
-import { processarFila } from './store.js'
+import { entrar, processarFila, subscribe } from './store.js'
 import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
 
@@ -90,7 +90,10 @@ function useMenuMini(tab) {
 
 export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
-  const [tab, setTab] = useState('lista')
+  const [tab, setTab] = useState(() => {
+    const q = new URLSearchParams(location.search)
+    return q.has('recap') ? 'timeline' : q.has('premios') ? 'jogos' : 'lista'
+  })
   const [anterior, setAnterior] = useState('lista') // para onde volta ao fechar a câmara
   const som = useSpotify()
   const mini = useMenuMini(tab)
@@ -112,6 +115,21 @@ export default function App() {
     window.addEventListener('online', processarFila)
     return () => { clearInterval(t); window.removeEventListener('online', processarFila) }
   }, [])
+  // Entra na lista da festa e avisa quando chega alguém novo
+  const [chegou, setChegou] = useState(null)
+  useEffect(() => {
+    if (!name) return
+    entrar(name).catch(() => {})
+    let t
+    const off = subscribe((p) => {
+      const n = p.new?.name
+      if (p.eventType !== 'INSERT' || !n || n === name) return
+      setChegou(n)
+      clearTimeout(t)
+      t = setTimeout(() => setChegou(null), 4000)
+    }, 'pessoas')
+    return () => { off(); clearTimeout(t) }
+  }, [name])
   const [aberto, setAberto] = useState(false) // tocar na ilha volta a abrir o menu
   useEffect(() => setAberto(false), [mini, tab])
   const encolhido = mini && !aberto
@@ -151,6 +169,7 @@ export default function App() {
           onClick={() => { if (confirm(`Estás como ${name}. Mudar de nome?`)) { localStorage.removeItem('wbw-name'); setName('') } }}
         >
           {name.trim()[0]?.toUpperCase()}
+          {localStorage.getItem('wbw-host') === '1' && <span className="me-coroa" title="Modo anfitrião"><Emoji e="👑" /></span>}
         </button>
       </header>
       <main key={tab} className={`troca ${dir}`}>
@@ -158,6 +177,7 @@ export default function App() {
       </main>
       {tab !== 'musica' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
       {popDesafio}
+      {chegou && <div key={chegou} className="chegou" role="status"><Emoji e="🎉" /> <b>{chegou}</b> chegou à festa!</div>}
       <nav className={`tabs ${encolhido ? 'mini' : ''}`}>
         <div className="tabs-pilula" onClickCapture={(e) => { if (encolhido) { e.stopPropagation(); setAberto(true) } }}>
           {TABS.map((t) => (

@@ -18,6 +18,7 @@ const P = {
   lapis: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   olhos: <><circle cx="8" cy="12" r="3.5" /><circle cx="16" cy="12" r="3.5" /></>,
   fila: <path d="M4 6h10M4 12h10M4 18h7M17 14v6l4-3z" />,
+  fechar: <path d="M6 6l12 12M18 6 6 18" />,
   seta: <path d="M5 12h14m-5-5 5 5-5 5" />,
   baixo: <path d="M12 4v15m-6-6 6 6 6-6" />,
   partilhar: <><path d="M12 15V3m-4 4 4-4 4 4" /><path d="M7 10H5v11h14V10h-2" /></>,

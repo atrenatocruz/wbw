@@ -59,7 +59,7 @@ export async function removeItem(id) {
 export function subscribe(onChange, table = 'items') {
   if (!sb) return () => {}
   const ch = sb
-    .channel(table)
+    .channel(`${table}-${Math.random().toString(36).slice(2)}`)
     .on('postgres_changes', { event: '*', schema: 'public', table }, onChange)
     .subscribe()
   return () => sb.removeChannel(ch)
@@ -237,5 +237,22 @@ export async function votarPremio(categoria, eleitor, alvo) {
 }
 export async function mudarFasePremios(fase) {
   const { error } = await sb.from('premios_fase').update({ fase }).eq('id', 1)
+  if (error) throw error
+}
+
+// Quem já entrou na app (para o "chegou à festa" e o recap)
+export async function entrar(name) {
+  if (!sb) return
+  await sb.from('pessoas').upsert({ name }, { onConflict: 'name', ignoreDuplicates: true })
+}
+export async function listPessoas() {
+  const { data, error } = await sb.from('pessoas').select('name, criado').order('criado')
+  if (error) throw error
+  return data
+}
+// Avisos no telemóvel (web push)
+export const VAPID = 'BOvj-By1DLQ6HzRmT6qT9CzilOeX78rVfi8vlcj5xwN9S52zKkCNUnOy9DQGQ1WTIKuuKuCKWdcIwf_AJqR_J0U'
+export async function guardarSub(sub, name) {
+  const { error } = await sb.rpc('guardar_sub', { p_endpoint: sub.endpoint, p_name: name, p_sub: sub })
   if (error) throw error
 }

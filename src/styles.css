@@ -577,3 +577,61 @@ body { overscroll-behavior: none; }
 .post { margin: 0; border: var(--borda); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); }
 /* A aurora mexe-se para os lados: mais larga que o ecrã para nunca mostrar a borda */
 body::before { left: -15%; right: -15%; }
+
+/* Aviso "chegou à festa" */
+.chegou { position: fixed; z-index: 60; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: #2a1446; border: 1px solid rgba(255, 62, 165, .5); box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 24px rgba(255, 62, 165, .3); font-size: 14px; white-space: nowrap; animation: chegou 4s ease forwards; }
+.chegou b { color: var(--lime); }
+@keyframes chegou { 0% { opacity: 0; transform: translate(-50%, -20px) scale(.9); } 8%, 88% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -20px); } }
+
+/* Recap da noite */
+.recap-entrada { width: 100%; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 12px 14px; border-radius: var(--raio); border: 1px solid rgba(255, 62, 165, .45); background: linear-gradient(120deg, #3a1060, #24123a 60%); color: var(--text); text-align: left; box-shadow: 0 0 24px rgba(255, 62, 165, .2); }
+.recap-entrada .emoji3d { width: 40px; height: 40px; }
+.recap-entrada span { flex: 1; display: flex; flex-direction: column; }
+.recap-entrada small { color: var(--muted); font-size: 13px; }
+.recap-entrada > .ic { color: var(--lime); font-size: 22px; }
+.recap { position: fixed; inset: 0; z-index: 70; background: #0d0516; color: #fff; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.recap-barras { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; gap: 4px; }
+.recap-barras span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.recap-barras i { display: block; height: 100%; width: 0; background: #fff; }
+.recap-barras i.cheia { width: 100%; }
+.recap-barras i.a-encher { animation: encher 5s linear forwards; }
+@keyframes encher { to { width: 100%; } }
+.recap-fechar { position: absolute; z-index: 3; top: calc(22px + env(safe-area-inset-top)); right: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .35); color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.recap-slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 80px 28px calc(40px + env(safe-area-inset-bottom)); text-align: center; animation: recap-entra .5s cubic-bezier(.2, .9, .3, 1); background: radial-gradient(80% 50% at 50% 0%, rgba(255, 62, 165, .35), transparent 70%), radial-gradient(70% 40% at 50% 100%, rgba(107, 76, 255, .35), transparent 70%); }
+@keyframes recap-entra { from { opacity: 0; transform: scale(1.04); } }
+.recap-slide.com-foto { justify-content: flex-end; background: none; }
+.recap-fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; animation: kenburns 6s ease-out forwards; }
+.recap-slide.com-foto::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 45%, rgba(10, 3, 18, .92)); }
+@keyframes kenburns { to { transform: scale(1.08); } }
+.recap h2 { font-size: 34px; margin: 0; color: #fff; }
+.recap-kicker { margin: 0; color: var(--lime); font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; font-size: 13px; }
+.recap-legenda { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.recap-legenda p { margin: 0; color: #e8dcff; }
+.recap-legenda .emoji3d { width: 56px; height: 56px; }
+.recap-lugar { font-family: 'Bungee', sans-serif; font-size: 64px; line-height: 1; color: var(--pink); text-shadow: 0 0 30px rgba(255, 62, 165, .6); }
+.recap-numeros { display: flex; gap: 10px; margin-top: 10px; }
+.recap-numeros div { width: 96px; padding: 14px 0; border-radius: 18px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+.recap-numeros b { font-family: 'Bungee', sans-serif; font-weight: 400; font-size: 32px; color: var(--pink); }
+.recap-premios { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.recap-premios li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, .07); text-align: left; }
+.recap-premios .emoji3d { width: 30px; height: 30px; }
+.recap-premios span { flex: 1; color: var(--muted); font-size: 14px; }
+.recap-premios b { color: var(--lime); }
+.recap-grande.emoji3d { width: 110px; height: 110px; }
+.recap .cta { width: 100%; max-width: 320px; margin-top: 10px; }
+
+/* Ativar avisos */
+.avisos { position: relative; display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 12px 40px 12px 12px; border-radius: var(--raio); background: linear-gradient(120deg, rgba(198, 255, 61, .14), var(--card) 60%); border: 1px solid rgba(198, 255, 61, .35); }
+.avisos .emoji3d { width: 34px; height: 34px; flex: none; }
+.avisos div { flex: 1; display: flex; flex-direction: column; }
+.avisos small { color: var(--muted); font-size: 12px; }
+.avisos .cta { padding: 9px 14px; font-size: 14px; }
+.avisos-x { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+
+/* Modo anfitrião */
+.modo-host { position: fixed; z-index: 55; top: calc(10px + env(safe-area-inset-top)); right: 12px; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 999px; background: rgba(255, 210, 62, .14); border: 1px solid rgba(255, 210, 62, .5); color: #ffd23e; font-size: 13px; font-weight: 800; }
+.modo-host .emoji3d { width: 20px; height: 20px; }
+.me { position: relative; }
+.me-coroa { position: absolute; top: -10px; right: -6px; transform: rotate(18deg); }
+.me-coroa .emoji3d { width: 22px; height: 22px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.chegou.host-aviso { top: calc(56px + env(safe-area-inset-top)); }

@@ -162,3 +162,34 @@ alter table public.photos add column desafio text check (char_length(desafio) <=
 
 -- Miniatura da foto (para a grelha da timeline carregar depressa)
 alter table public.photos add column thumb text check (char_length(thumb) <= 80);
+
+-- Quem está cá
+create table public.pessoas (
+  name text primary key check (char_length(name) between 1 and 40),
+  criado timestamptz not null default now()
+);
+alter table public.pessoas enable row level security;
+create policy "ler pessoas" on public.pessoas for select using (true);
+create policy "entrar" on public.pessoas for insert with check (true);
+grant select, insert on public.pessoas to anon, authenticated;
+alter publication supabase_realtime add table public.pessoas;
+
+-- Avisos (web push). As chaves VAPID e o segredo estão só na tabela avisos_config (não vão para o git).
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+create table public.push_subs (
+  endpoint text primary key check (char_length(endpoint) <= 600),
+  name text check (char_length(name) <= 40),
+  sub jsonb not null,
+  criado timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+grant select, delete on public.push_subs to service_role;
+create table public.avisos_config (chave text primary key, valor text not null); -- vapid_publica, vapid_privada, segredo
+alter table public.avisos_config enable row level security;
+revoke all on public.avisos_config from anon, authenticated;
+grant select on public.avisos_config to service_role;
+-- Funções: guardar_sub (app), avisar, avisar_premios (trigger em premios_fase), aviso_programado
+-- Horário (pg_cron, hora de Lisboa = UTC no inverno):
+--   avisos-31dez '0,30 21-23 31 12 *'  e  avisos-1jan '0,30 0-3 1 1 *'  -> aviso_programado()
+--   aviso-recap  '0 10 1 1 *'

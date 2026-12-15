@@ -3,6 +3,7 @@ import { addItem, addNeed, listItems, listNeeds, online, removeItem, removeNeed,
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Emoji from './Emoji.jsx'
+import Avisos from './Avisos.jsx'
 
 const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#ff3ea5' },
@@ -15,7 +16,6 @@ const catDe = (id) => CATS.find((c) => c.id === id) || CATS[4]
 
 // Modo anfitrião: abre a app uma vez com ?anfitriao no link
 if (new URLSearchParams(location.search).has('anfitriao')) localStorage.setItem('wbw-host', '1')
-const anfitriao = localStorage.getItem('wbw-host') === '1'
 
 // Palavras "a sério" de um texto, sem acentos nem números (para apanhar repetidos)
 const VAZIAS = ['garrafa', 'garrafas', 'pacote', 'pacotes', 'caixa', 'caixas', 'litro', 'litros', 'saco', 'sacos', 'para', 'com', 'umas', 'uns', 'muito', 'muitos']
@@ -25,6 +25,7 @@ const palavras = (t) =>
 const parecido = (a, b) => palavras(a).some((x) => palavras(b).some((y) => x.slice(0, 4) === y.slice(0, 4) && (x.startsWith(y) || y.startsWith(x))))
 
 export default function Lista({ name }) {
+  const anfitriao = localStorage.getItem('wbw-host') === '1'
   const [itemsRaw, setItems] = useState(null) // null = ainda a carregar
   const items = itemsRaw || []
   const [needs, setNeeds] = useState([])
@@ -92,6 +93,8 @@ export default function Lista({ name }) {
     <section>
       <h1>Quem traz o quê?</h1>
       <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse' : 'pessoas já disseram'} o que traz</p>
+
+      <Avisos name={name} />
 
       <div className="cats-resumo">
         {CATS.map((c) => {
@@ -187,6 +190,9 @@ export default function Lista({ name }) {
                     <button className="x" aria-label="Editar" onClick={() => setEditar({ id: r.id, txt: r.item })}><Ic n="lapis" /></button>
                     <button className="x" aria-label="Apagar" onClick={() => apagar(r.id)}>×</button>
                   </>
+                )}
+                {anfitriao && r.name !== name && (
+                  <button className="x" aria-label="Apagar (anfitrião)" onClick={() => confirm(`Apagar "${r.item}" de ${r.name}?`) && apagar(r.id)}>×</button>
                 )}
               </div>
             ))}
