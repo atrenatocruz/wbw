@@ -6,6 +6,7 @@ import Timeline from './Timeline.jsx'
 import Logo from './Logo.jsx'
 import Musica from './Musica.jsx'
 import { BarraAgora, useSpotify } from './AgoraTocar.jsx'
+import { desafioAgora } from './desafios.js'
 
 // Ícones de linha (estilo apps atuais), desenhados à mão em SVG
 const ICONES = {
@@ -22,6 +23,28 @@ const TABS = [
   { id: 'musica', label: 'Playlist' },
   { id: 'jogos', label: 'Jogos' },
 ]
+
+// Mostra o desafio da meia hora uma vez a cada pessoa
+function useDesafio() {
+  const [d, setD] = useState(null)
+  useEffect(() => {
+    const ver = () => {
+      const x = desafioAgora()
+      const vistos = JSON.parse(localStorage.getItem('wbw-desafios') || '[]')
+      setD(x && !vistos.includes(x.id) ? x : null)
+    }
+    ver()
+    const t = setInterval(ver, 20000)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => { if (d) navigator.vibrate?.([200, 100, 200]) }, [d?.id])
+  const visto = () => {
+    const vistos = JSON.parse(localStorage.getItem('wbw-desafios') || '[]')
+    localStorage.setItem('wbw-desafios', JSON.stringify([...vistos, d.id]))
+    setD(null)
+  }
+  return [d, visto]
+}
 
 // Encolhe o menu quando desces e volta a abrir quando sobes
 function useMenuMini(tab) {
@@ -52,6 +75,8 @@ export default function App() {
   const [disparo, setDisparo] = useState(0)
   const som = useSpotify()
   const mini = useMenuMini(tab)
+  const [novoDesafio, vistoDesafio] = useDesafio()
+  const [desafio, setDesafio] = useState(null) // desafio aceite, à espera da foto
   const [aberto, setAberto] = useState(false) // tocar na ilha volta a abrir o menu
   useEffect(() => setAberto(false), [mini, tab])
   const encolhido = mini && !aberto && tab !== 'foto'
@@ -70,9 +95,20 @@ export default function App() {
         </div>
       </header>
       <main>
-        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
+        {tab === 'lista' ? <Lista name={name} /> : tab === 'foto' ? <Foto name={name} disparo={disparo} desafio={desafio} onDesafioFeito={() => setDesafio(null)} /> : tab === 'jogos' ? <Jogos name={name} /> : tab === 'musica' ? <Musica name={name} estado={som} /> : <Timeline name={name} />}
       </main>
       {tab !== 'musica' && tab !== 'foto' && <BarraAgora estado={som} onClick={() => setTab('musica')} />}
+      {novoDesafio && (
+        <div className="desafio-fundo">
+          <div className="desafio-pop">
+            <span className="desafio-icon">🔥</span>
+            <small>Desafio surpresa</small>
+            <p>{novoDesafio.txt}</p>
+            <button className="cta" onClick={() => { setDesafio(novoDesafio); vistoDesafio(); setTab('foto') }}>📸 Aceitar</button>
+            <button className="ghost" onClick={vistoDesafio}>Agora não</button>
+          </div>
+        </div>
+      )}
       <nav className={`tabs ${encolhido ? 'mini' : ''}`}>
         <div className="tabs-pilula" onClickCapture={(e) => { if (encolhido) { e.stopPropagation(); setAberto(true) } }}>
           {TABS.map((t) => (

@@ -133,3 +133,29 @@ create policy "mudar voto" on public.votos for update using (true) with check (t
 grant select, insert on public.votacoes to anon, authenticated;
 grant select, insert, update on public.votos to anon, authenticated;
 alter publication supabase_realtime add table public.votacoes, public.votos;
+
+-- Prémios da noite
+create table public.premios_votos (
+  categoria text not null check (char_length(categoria) <= 60),
+  eleitor text not null check (char_length(eleitor) <= 40),
+  alvo text not null check (char_length(alvo) <= 40),
+  primary key (categoria, eleitor)
+);
+create table public.premios_fase (
+  id int primary key default 1 check (id = 1),
+  fase text not null default 'auto' check (fase in ('auto', 'aberta', 'revelada'))
+);
+insert into public.premios_fase (id, fase) values (1, 'auto');
+alter table public.premios_votos enable row level security;
+alter table public.premios_fase enable row level security;
+create policy "ler premios" on public.premios_votos for select using (true);
+create policy "votar premio" on public.premios_votos for insert with check (true);
+create policy "mudar premio" on public.premios_votos for update using (true) with check (true);
+create policy "ler fase" on public.premios_fase for select using (true);
+create policy "mudar fase" on public.premios_fase for update using (true) with check (true);
+grant select, insert, update on public.premios_votos to anon, authenticated;
+grant select, update on public.premios_fase to anon, authenticated;
+alter publication supabase_realtime add table public.premios_votos, public.premios_fase;
+
+-- Desafios surpresa: a foto guarda o desafio que cumpriu
+alter table public.photos add column desafio text check (char_length(desafio) <= 200);

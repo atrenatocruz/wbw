@@ -126,6 +126,7 @@ export default function Timeline({ name }) {
                     <button key={f.id} className="tl-thumb" onClick={() => setAberta(f.i)}>
                       <img src={photoUrl(f.path)} alt={`Foto de ${f.name}`} loading="lazy" />
                       {n > 0 && <span className="tl-badge">🔥 {n}</span>}
+                      {f.desafio && <span className="tl-desafio" title={f.desafio}>🎯</span>}
                     </button>
                   )
                 })}
@@ -178,6 +179,7 @@ function Grande({ fotos, i, setI, name, reacoes, reagir, apagar }) {
         <div className="grande-info">
           <b>{f.name}</b>
           <span>{hora(new Date(f.taken_at))} · {i + 1}/{fotos.length}</span>
+          {f.desafio && <span className="grande-desafio">🎯 {f.desafio}</span>}
         </div>
         {f.name === name && (
           <button className="redondo" onClick={() => apagar(f)} aria-label="Apagar foto">🗑️</button>

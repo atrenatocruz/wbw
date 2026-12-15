@@ -6,6 +6,7 @@ import Baralho from './Baralho.jsx'
 import Roleta from './Roleta.jsx'
 import Votacao from './Votacao.jsx'
 import Mimica from './Mimica.jsx'
+import Premios, { fasePremios } from './Premios.jsx'
 import { online } from './store.js'
 
 const CORES = ['#ff3ea5', '#c6ff3d', '#6b4cff', '#ffd23e', '#3ee0ff']
@@ -20,6 +21,8 @@ export default function Jogos({ name }) {
   const [roleta, setRoleta] = useState(false)
   const [votacao, setVotacao] = useState(false)
   const [mimica, setMimica] = useState(false)
+  const [premios, setPremios] = useState(false)
+  const faseP = fasePremios('auto')
 
   // Slot machine: troca de jogo cada vez mais devagar até parar
   const sortear = () => {
@@ -70,6 +73,17 @@ export default function Jogos({ name }) {
       </div>
       {festa > 0 && <Confetti key={festa} />}
 
+      {online && (
+        <button className="premios-entrada" onClick={() => setPremios(true)}>
+          <span>🏆</span>
+          <div>
+            <b>Prémios da noite</b>
+            <small>{faseP === 'aberta' ? 'Votação aberta! Vota já.' : faseP === 'revelada' ? 'Vê os vencedores!' : 'Votação às 23h, vencedores à 1h'}</small>
+          </div>
+          <span className="seta">→</span>
+        </button>
+      )}
+
       <div className="jogos">
         {JOGOS.map((g, i) => (
           <div
@@ -112,6 +126,7 @@ export default function Jogos({ name }) {
       {roleta && <Roleta name={name} onClose={() => setRoleta(false)} />}
       {votacao && <Votacao name={name} onClose={() => setVotacao(false)} />}
       {mimica && <Mimica onClose={() => setMimica(false)} />}
+      {premios && <Premios name={name} onClose={() => setPremios(false)} />}
     </section>
   )
 }

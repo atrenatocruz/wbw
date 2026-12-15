@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { MOLDURAS, W, H, camada, compor, loadImage } from './frame.js'
 import { addPhoto, online } from './store.js'
 
-export default function Foto({ name, disparo }) {
+export default function Foto({ name, disparo, desafio, onDesafioFeito }) {
   const canvas = useRef(null)
   const video = useRef(null)
   const fonte = useRef(null) // foto tirada ou da galeria
@@ -129,8 +129,9 @@ export default function Foto({ name, disparo }) {
   const timeline = async () => {
     setEnvio('a enviar')
     try {
-      await addPhoto(await blob(), name, new Date())
+      await addPhoto(await blob(), name, new Date(), desafio?.txt ?? null)
       setEnvio('enviada')
+      onDesafioFeito?.()
     } catch {
       setEnvio('')
       setErro('Não deu para enviar. Tenta outra vez.')
@@ -143,7 +144,15 @@ export default function Foto({ name, disparo }) {
 
   return (
     <section>
-      <p className="sub">Desliza para trocar de moldura. Carrega na bola para tirar.</p>
+      {desafio ? (
+        <div className="desafio-faixa">
+          <span>🔥</span>
+          <p><small>Desafio</small>{desafio.txt}</p>
+          <button onClick={onDesafioFeito} aria-label="Desistir do desafio">✕</button>
+        </div>
+      ) : (
+        <p className="sub">Desliza para trocar de moldura. Carrega na bola para tirar.</p>
+      )}
 
       <video ref={video} className="video-oculto" playsInline muted />
       {estado === 'sem-camara' ? (

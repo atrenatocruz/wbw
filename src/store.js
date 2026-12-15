@@ -76,11 +76,11 @@ export function photoUrl(path) {
   return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl
 }
 
-export async function addPhoto(blob, name, takenAt) {
+export async function addPhoto(blob, name, takenAt, desafio = null) {
   const path = `${crypto.randomUUID()}.jpg`
   const up = await sb.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg' })
   if (up.error) throw up.error
-  const { error } = await sb.from('photos').insert({ name, path, taken_at: takenAt.toISOString() })
+  const { error } = await sb.from('photos').insert({ name, path, taken_at: takenAt.toISOString(), desafio })
   if (error) throw error
 }
 
@@ -146,5 +146,22 @@ export async function novaVotacao(pergunta) {
 }
 export async function votar(votacao_id, eleitor, alvo) {
   const { error } = await sb.from('votos').upsert({ votacao_id, eleitor, alvo })
+  if (error) throw error
+}
+
+// Prémios da noite
+export async function premios() {
+  const [v, f] = await Promise.all([
+    sb.from('premios_votos').select('categoria, eleitor, alvo'),
+    sb.from('premios_fase').select('fase').eq('id', 1).single(),
+  ])
+  return { votos: v.data || [], fase: f.data?.fase || 'auto' }
+}
+export async function votarPremio(categoria, eleitor, alvo) {
+  const { error } = await sb.from('premios_votos').upsert({ categoria, eleitor, alvo })
+  if (error) throw error
+}
+export async function mudarFasePremios(fase) {
+  const { error } = await sb.from('premios_fase').update({ fase }).eq('id', 1)
   if (error) throw error
 }

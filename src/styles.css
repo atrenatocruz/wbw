@@ -305,3 +305,49 @@ label.cta { cursor: pointer; }
 .app.mini .barra-agora img { width: 48px; height: 48px; border-radius: 50%; animation: disco 4s linear infinite; }
 .app.mini .barra-agora-txt, .app.mini .barra-agora .eq, .app.mini .barra-agora-prog { opacity: 0; width: 0; flex: 0; overflow: hidden; }
 @keyframes disco { to { transform: rotate(360deg); } }
+
+.premios-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 4px; }
+.premios-espera { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--muted); padding-top: 24px; }
+.premios-espera b { color: var(--lime); }
+.premios-trofeu { font-size: 72px; animation: pop .6s ease-out; filter: drop-shadow(0 0 20px rgba(255, 210, 62, .5)); }
+.premios-lista { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+.premios-lista span { padding: 6px 12px; border-radius: 999px; background: var(--card); color: var(--text); font-size: 13px; }
+.premios-pontos { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+.premios-pontos button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: #3a2556; transition: width .3s ease, background .3s ease; }
+.premios-pontos button.feito { background: var(--lime); }
+.premios-pontos button.on { width: 26px; border-radius: 999px; background: var(--pink); }
+.premios-cat { display: flex; flex-direction: column; align-items: center; animation: virar .4s ease-out; }
+.premios-icon { font-size: 52px; line-height: 1; }
+.premios-res { display: flex; flex-direction: column; gap: 10px; }
+.premio { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, #3a1640, #24123a); border: 1px solid #ffd23e; box-shadow: 0 0 20px rgba(255, 210, 62, .2); animation: virar .5s ease-out; }
+.premio div { display: flex; flex-direction: column; min-width: 0; }
+.premio small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.premio b { font-family: 'Bungee', sans-serif; font-size: 20px; color: #ffd23e; }
+.premio span { font-size: 12px; color: var(--muted); }
+.premios-revelar { margin-top: 8px; animation: pulsar 1.4s ease-in-out infinite; }
+@keyframes pulsar { 50% { transform: scale(1.03); box-shadow: 0 0 24px rgba(198, 255, 61, .5); } }
+.premios-host { display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid #3a2556; flex-wrap: wrap; }
+.premios-host small { color: var(--muted); }
+.premios-host button { background: var(--card); color: var(--muted); border: 1px solid #3a2556; border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+.premios-host button.on { border-color: var(--lime); color: var(--lime); }
+.premios-entrada { width: 100%; display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 14px; border-radius: 18px; border: 1px solid #ffd23e; background: linear-gradient(135deg, #3a2a10, #24123a); color: var(--text); text-align: left; box-shadow: 0 0 18px rgba(255, 210, 62, .18); }
+.premios-entrada > span { font-size: 34px; }
+.premios-entrada div { flex: 1; display: flex; flex-direction: column; }
+.premios-entrada small { color: var(--muted); font-size: 13px; }
+
+.desafio-fundo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(10, 4, 16, .75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: aparecer .3s ease-out; }
+.desafio-pop { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 20px; text-align: center; border-radius: 24px; background: linear-gradient(160deg, #3a1640, #1d0d2e); border: 1px solid var(--pink); box-shadow: 0 0 40px rgba(255, 62, 165, .4); animation: virar .5s cubic-bezier(.34, 1.4, .5, 1); }
+.desafio-pop small { color: var(--pink); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; }
+.desafio-pop p { font-family: 'Bungee', sans-serif; font-size: 20px; line-height: 1.25; margin: 4px 0 8px; }
+.desafio-pop .cta, .desafio-pop .ghost { width: 100%; }
+.desafio-icon { font-size: 56px; animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes aparecer { from { opacity: 0; } }
+.desafio-faixa { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: #3a1640; border: 1px solid var(--pink); }
+.desafio-faixa > span { font-size: 24px; }
+.desafio-faixa p { flex: 1; font-size: 14px; font-weight: 600; display: flex; flex-direction: column; }
+.desafio-faixa small { color: var(--pink); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.desafio-faixa button { background: none; border: 0; color: var(--muted); font-size: 18px; padding: 4px; }
+.tl-thumb { position: relative; }
+.tl-desafio { position: absolute; top: 4px; left: 4px; font-size: 14px; background: rgba(20, 8, 31, .75); border-radius: 999px; padding: 2px 6px; }
+.grande-desafio { color: var(--pink) !important; font-size: 12px !important; }
+.premio > .premios-icon { font-size: 40px; color: inherit; }
