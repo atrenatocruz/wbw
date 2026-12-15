@@ -387,3 +387,38 @@ label.cta { cursor: pointer; }
 .camara-bola.on:active { transform: scale(.9); }
 .camara-anel { position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 18px rgba(255, 62, 165, .55); pointer-events: none; }
 .camara-dica { text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* Timeline em feed, estilo Instagram */
+.feed { display: flex; flex-direction: column; gap: 18px; }
+.post { margin: 0 -16px; background: var(--card); border-top: 1px solid #2a1840; border-bottom: 1px solid #2a1840; animation: aparecer .4s ease-out; }
+.post-topo { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.post-avatar { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #24123a; color: var(--c); font-weight: 800; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+.post-quem { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.post-quem b { font-size: 14px; }
+.post-quem span { font-size: 12px; color: var(--muted); }
+.post-apagar { background: none; border: 0; font-size: 18px; padding: 6px; opacity: .7; }
+.post-foto { position: relative; background: #0a0410 center / cover; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.post-foto img { display: block; width: 100%; height: auto; max-height: 125vw; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
+.post-foto img.ok { opacity: 1; }
+.post-coracao { position: absolute; left: 50%; top: 50%; font-size: 110px; line-height: 1; pointer-events: none; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, .5)); animation: coracao .9s cubic-bezier(.34, 1.4, .5, 1) forwards; }
+@keyframes coracao {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  15% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  30% { transform: translate(-50%, -50%) scale(.95); }
+  45% { transform: translate(-50%, -50%) scale(1.05); }
+  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -60%) scale(.8); opacity: 0; }
+}
+.post-reacoes { display: flex; gap: 6px; padding: 10px 12px 4px; }
+.post-reacoes button { display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid #3a2556; background: none; color: var(--text); font-size: 20px; }
+.post-reacoes button span { display: inline-block; }
+.post-reacoes button.on { border-color: var(--pink); background: #3a1640; }
+.post-reacoes button.on span { animation: salto .35s cubic-bezier(.34, 1.6, .5, 1); }
+.post-reacoes button small { font-size: 13px; font-weight: 700; }
+@keyframes salto { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.post-gostos, .post-legenda { padding: 4px 14px; font-size: 13px; color: var(--muted); }
+.post-gostos b, .post-legenda b { color: var(--text); }
+.post-legenda { padding-bottom: 12px; }
+.post-gostos:last-child { padding-bottom: 12px; }
+.post-reacoes:last-child { padding-bottom: 12px; }
+.feed .tl-meia-noite { margin: 4px 0; }
