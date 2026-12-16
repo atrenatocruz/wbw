@@ -81,7 +81,7 @@ export default function Jogos({ name }) {
           <span className="premios-entrada-ic"><Emoji e="🏆" /></span>
           <div>
             <b>Prémios da noite</b>
-            <small>{faseP === 'aberta' ? 'Votação aberta! Vota já.' : faseP === 'revelada' ? 'Vê os vencedores!' : 'Votação às 23h, vencedores à 1h'}</small>
+            <small>{faseP === 'aberta' ? 'Votação aberta. Vota já' : faseP === 'revelada' ? 'Ver vencedores' : 'Votação às 23h, vencedores à 1h'}</small>
           </div>
           <span className="seta"><Ic n="seta" /></span>
         </button>

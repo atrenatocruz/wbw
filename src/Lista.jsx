@@ -90,7 +90,7 @@ export default function Lista({ name }) {
   return (
     <section>
       <h1>Quem traz o <em>quê?</em></h1>
-      <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse' : 'pessoas já disseram'} o que traz</p>
+      <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse o que traz' : 'pessoas já disseram o que trazem'}</p>
 
       <Avisos name={name} />
 
@@ -100,7 +100,7 @@ export default function Lista({ name }) {
           return (
             <div key={c.id} className={`cat-tile ${n ? '' : 'vazia'}`} style={{ '--cor': c.cor }}>
               <span><Ic n={`cat-${c.id}`} /></span>
-              <b>{n || 'falta!'}</b>
+              <b>{n || 'falta'}</b>
             </div>
           )
         })}
@@ -154,7 +154,7 @@ export default function Lista({ name }) {
             </button>
           ))}
         </div>
-        <button className="cta add-levar" disabled={!item.trim()}>Eu levo!</button>
+        <button className="cta add-levar" disabled={!item.trim()}>Eu levo</button>
         {repetidos.length > 0 && (
           <p className="repetido">
             <Ic n="olhos" /> Já há quem traga: {repetidos.map((r) => `${r.item} (${r.name})`).join(', ')}

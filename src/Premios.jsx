@@ -112,7 +112,7 @@ export default function Premios({ name, onClose }) {
         ) : (
           <div className="premios-espera">
             <span className="premios-trofeu">✅</span>
-            <p>Votaste em tudo!</p>
+            <p>Votaste em tudo</p>
             <p>Os vencedores são revelados à <b>{hora(REVELA)}</b>.</p>
             <button className="ghost" onClick={() => setPasso(0)}>Rever os meus votos</button>
           </div>
@@ -137,7 +137,7 @@ export default function Premios({ name, onClose }) {
               <button className="cta premios-revelar" onClick={revelar}>
                 <Ic n="trofeu" /> Revelar: <Emoji e={CATEGORIAS[revelados].icon} /> {CATEGORIAS[revelados].nome}
               </button>
-            ) : <p className="votacao-dica">Parabéns aos vencedores! 🎉</p>}
+            ) : <p className="votacao-dica">Parabéns aos vencedores 🎉</p>}
           </div>
         )}
         {erro && <p className="erro">{erro}</p>}

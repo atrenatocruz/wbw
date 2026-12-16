@@ -46,7 +46,7 @@ export const JOGOS = [
     ],
   },
   {
-    nome: 'Rei das cartas',
+    nome: 'Ring of Fire',
     icon: '👑',
     precisa: 'Baralho e um copo grande',
     resumo: 'Cada carta tem uma regra.',
