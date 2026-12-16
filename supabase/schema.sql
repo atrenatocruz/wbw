@@ -193,3 +193,44 @@ grant select on public.avisos_config to service_role;
 -- Horário (pg_cron, hora de Lisboa = UTC no inverno):
 --   avisos-31dez '0,30 21-23 31 12 *'  e  avisos-1jan '0,30 0-3 1 1 *'  -> aviso_programado()
 --   aviso-recap  '0 10 1 1 *'
+
+-- Photo Roulette: fotos da galeria (storage fotos/roleta/<partida>/), palpites e pontos
+create table public.pr_partidas (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  estado text not null default 'lobby' check (estado in ('lobby','jogo','fim')),
+  fotos uuid[] not null default '{}',
+  ronda int not null default 0
+);
+create table public.pr_fotos (
+  id uuid primary key default gen_random_uuid(),
+  partida_id uuid not null references public.pr_partidas(id) on delete cascade,
+  name text not null,
+  path text not null,
+  created_at timestamptz not null default now()
+);
+create table public.pr_palpites (
+  partida_id uuid not null references public.pr_partidas(id) on delete cascade,
+  foto_id uuid not null references public.pr_fotos(id) on delete cascade,
+  name text not null,
+  palpite text not null,
+  pontos int not null default 0,
+  created_at timestamptz not null default now(),
+  primary key (foto_id, name)
+);
+alter table public.pr_partidas enable row level security;
+alter table public.pr_fotos enable row level security;
+alter table public.pr_palpites enable row level security;
+create policy "ler partidas" on public.pr_partidas for select using (true);
+create policy "nova partida" on public.pr_partidas for insert with check (true);
+create policy "mudar partida" on public.pr_partidas for update using (true) with check (true);
+create policy "apagar partida" on public.pr_partidas for delete using (true);
+create policy "ler pr fotos" on public.pr_fotos for select using (true);
+create policy "nova pr foto" on public.pr_fotos for insert with check (true);
+create policy "apagar pr foto" on public.pr_fotos for delete using (true);
+create policy "ler palpites" on public.pr_palpites for select using (true);
+create policy "palpitar" on public.pr_palpites for insert with check (true);
+grant select, insert, update, delete on public.pr_partidas to anon, authenticated;
+grant select, insert, delete on public.pr_fotos to anon, authenticated;
+grant select, insert on public.pr_palpites to anon, authenticated;
+alter publication supabase_realtime add table public.pr_partidas, public.pr_fotos, public.pr_palpites;

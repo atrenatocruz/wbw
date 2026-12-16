@@ -8,8 +8,7 @@ const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
   { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#d4a24c' },
   { id: 'doces', label: 'Doces', icon: '🍰', cor: '#e8c77a' },
-  { id: 'gelo', label: 'Gelo e copos', icon: '🧊', cor: '#9fb8a8' },
-  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#8a7a5c' },
+  { id: 'gelo', label: 'Gelo e outros', icon: '🧊', cor: '#9fb8a8' },
 ]
 const catDe = (id) => CATS.find((c) => c.id === id) || CATS[4]
 
@@ -145,17 +144,17 @@ export default function Lista({ name }) {
       )}
 
       <form className="add" onSubmit={submit}>
-        <div className="chips">
+        <label className="add-titulo" htmlFor="add-item">O que vais levar?</label>
+        <input id="add-item" maxLength={80} placeholder="Ex: 2 garrafas de espumante" value={item} onChange={(e) => setItem(e.target.value)} />
+        <div className="tipos" role="radiogroup" aria-label="Tipo">
           {CATS.map((c) => (
-            <button type="button" key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
-              <Ic n={`cat-${c.id}`} /> {c.label}
+            <button type="button" role="radio" aria-checked={cat === c.id} key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
+              <Ic n={`cat-${c.id}`} />
+              <span>{c.label}</span>
             </button>
           ))}
         </div>
-        <div className="row">
-          <input maxLength={80} placeholder="Ex: 2 garrafas de espumante" value={item} onChange={(e) => setItem(e.target.value)} />
-          <button className="cta" disabled={!item.trim()}>Eu levo!</button>
-        </div>
+        <button className="cta add-levar" disabled={!item.trim()}>Eu levo!</button>
         {repetidos.length > 0 && (
           <p className="repetido">
             <Ic n="olhos" /> Já há quem traga: {repetidos.map((r) => `${r.item} (${r.name})`).join(', ')}

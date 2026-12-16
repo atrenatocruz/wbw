@@ -256,3 +256,59 @@ export async function guardarSub(sub, name) {
   const { error } = await sb.rpc('guardar_sub', { p_endpoint: sub.endpoint, p_name: name, p_sub: sub })
   if (error) throw error
 }
+
+// Photo Roulette: fotos da galeria de cada um, todos adivinham de quem é
+export async function prPartida() {
+  const { data } = await sb.from('pr_partidas').select('*').order('created_at', { ascending: false }).limit(1)
+  const p = data?.[0]
+  if (!p) return null
+  const [f, g] = await Promise.all([
+    sb.from('pr_fotos').select('id, name, path').eq('partida_id', p.id),
+    sb.from('pr_palpites').select('foto_id, name, palpite, pontos').eq('partida_id', p.id),
+  ])
+  return { ...p, lista: f.data || [], palpites: g.data || [] }
+}
+// Nova partida: apaga a anterior (e as fotos dela) para as fotos não ficarem guardadas
+export async function prNova(antiga) {
+  if (antiga) {
+    const paths = antiga.lista.map((f) => f.path)
+    if (paths.length) await sb.storage.from('fotos').remove(paths)
+    await sb.from('pr_partidas').delete().eq('id', antiga.id)
+  }
+  const { error } = await sb.from('pr_partidas').insert({})
+  if (error) throw error
+}
+async function reduzir(file) {
+  const img = await createImageBitmap(file)
+  const s = Math.min(1, 1280 / Math.max(img.width, img.height))
+  const c = document.createElement('canvas')
+  c.width = Math.round(img.width * s)
+  c.height = Math.round(img.height * s)
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8))
+}
+export async function prEnviar(partida_id, name, file) {
+  const path = `roleta/${partida_id}/${crypto.randomUUID()}.jpg`
+  const { error: e1 } = await sb.storage.from('fotos').upload(path, await reduzir(file), { contentType: 'image/jpeg' })
+  if (e1) throw e1
+  const { error } = await sb.from('pr_fotos').insert({ partida_id, name, path })
+  if (error) throw error
+}
+export async function prTirar(foto) {
+  await sb.storage.from('fotos').remove([foto.path])
+  await sb.from('pr_fotos').delete().eq('id', foto.id)
+}
+export async function prComecar(id, fotos) {
+  const { error } = await sb.from('pr_partidas').update({ estado: 'jogo', fotos, ronda: 0 }).eq('id', id).eq('estado', 'lobby')
+  if (error) throw error
+}
+// Só avança se ainda estiver nesta ronda (todos os telemóveis chamam, só o primeiro conta)
+export async function prAvancar(p) {
+  const fim = p.ronda + 1 >= p.fotos.length
+  await sb.from('pr_partidas').update(fim ? { estado: 'fim' } : { ronda: p.ronda + 1 })
+    .eq('id', p.id).eq('ronda', p.ronda).eq('estado', 'jogo')
+}
+export async function prPalpite(row) {
+  const { error } = await sb.from('pr_palpites').insert(row)
+  if (error && error.code !== '23505') throw error
+}

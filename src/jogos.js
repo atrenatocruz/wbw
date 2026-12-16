@@ -117,6 +117,19 @@ export const JOGOS = [
     ],
   },
   {
+    nome: 'Photo Roulette',
+    icon: '🖼️',
+    precisa: 'Os telemóveis (3 ou mais)',
+    resumo: 'Fotos da galeria: de quem é?',
+    regras: [
+      'Cada um seleciona muitas fotos da galeria e a app tira 5 ao calhas.',
+      'Não dá para tirar nenhuma, só baralhar e sair outras 5.',
+      'Aparece uma foto ao calhas em todos os telemóveis.',
+      'Tens 10 segundos para adivinhar de quem é. Quanto mais rápido, mais pontos.',
+      'Ao fim de 15 fotos, quem tiver mais pontos ganha. Quem ficar em último bebe!',
+    ],
+  },
+  {
     nome: 'Mímica',
     icon: '🎭',
     precisa: 'O telemóvel',
