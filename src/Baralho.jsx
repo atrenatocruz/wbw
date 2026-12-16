@@ -28,7 +28,7 @@ export default function Baralho({ jogo, onClose }) {
   return (
     <div className="grande baralho">
       <div className="grande-topo">
-        <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
+        <button className="redondo" onClick={onClose} aria-label="Fechar"><Ic n="fechar" /></button>
         <div className="grande-info">
           <b><Emoji e={jogo.icon} /> {jogo.nome}</b>
           <span>{n ? `${n} ${n === 1 ? 'carta tirada' : 'cartas tiradas'}` : 'Passa o telemóvel à vez'}</span>

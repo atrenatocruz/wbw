@@ -812,3 +812,15 @@ h1:not(:has(+ .sub)) { margin-bottom: 22px; }
 .add-levar { width: 100%; }
 .tipos span { white-space: normal; text-align: center; line-height: 1.15; overflow: visible; }
 .tipos { grid-template-columns: repeat(4, 1fr); }
+.sub.destino-dica { margin: 14px 0 26px; text-align: center; }
+
+/* Ícones em emoji 3D: tamanhos */
+.ic.emoji3d { width: 1.3em; height: 1.3em; vertical-align: -0.3em; }
+.tipos button .emoji3d { width: 28px; height: 28px; }
+.pr-mais .emoji3d { width: 30px; height: 30px; }
+.pr-campeao .emoji3d { width: 48px; height: 48px; }
+.tipos button:not(.on) .emoji3d { filter: grayscale(.6); opacity: .75; }
+.redondo .emoji3d { width: 18px; height: 18px; }
+.x .emoji3d, button.x .emoji3d { width: 14px; height: 14px; }
+.seta .emoji3d { width: 20px; height: 20px; }
+.emoji3d.sym { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.05); }

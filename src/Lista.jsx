@@ -62,14 +62,14 @@ export default function Lista({ name }) {
   }
 
   const apagar = async (id) => {
-    await removeItem(id).catch(() => setErro('Não deu para apagar.'))
+    await removeItem(id).catch(() => setErro('Não deu para apagar. Tenta outra vez.'))
     load()
   }
 
   const gravarEdicao = async (e) => {
     e.preventDefault()
     const txt = editar.txt.trim()
-    if (txt) await updateItem(editar.id, { item: txt }).catch(() => setErro('Não deu para editar.'))
+    if (txt) await updateItem(editar.id, { item: txt }).catch(() => setErro('Não deu para editar. Tenta outra vez.'))
     setEditar(null)
     load()
   }
@@ -77,7 +77,7 @@ export default function Lista({ name }) {
   const juntarFalta = async (e) => {
     e.preventDefault()
     if (!falta.trim()) return
-    await addNeed({ item: falta.trim(), category: cat }).catch(() => setErro('Não deu para guardar.'))
+    await addNeed({ item: falta.trim(), category: cat }).catch(() => setErro('Não deu para guardar. Tenta outra vez.'))
     setFalta('')
     loadNeeds()
   }
@@ -129,7 +129,7 @@ export default function Lista({ name }) {
                   </button>
                 )}
                 {anfitriao && (
-                  <button className="x" aria-label="Tirar da lista" onClick={() => removeNeed(n.id).then(loadNeeds)}>×</button>
+                  <button className="x" aria-label="Tirar da lista" onClick={() => removeNeed(n.id).then(loadNeeds)}><Ic n="fechar" /></button>
                 )}
               </div>
             )
@@ -186,11 +186,11 @@ export default function Lista({ name }) {
                 {r.name === name && editar?.id !== r.id && (
                   <>
                     <button className="x" aria-label="Editar" onClick={() => setEditar({ id: r.id, txt: r.item })}><Ic n="lapis" /></button>
-                    <button className="x" aria-label="Apagar" onClick={() => apagar(r.id)}>×</button>
+                    <button className="x" aria-label="Apagar" onClick={() => apagar(r.id)}><Ic n="fechar" /></button>
                   </>
                 )}
                 {anfitriao && r.name !== name && (
-                  <button className="x" aria-label="Apagar (anfitrião)" onClick={() => confirm(`Apagar "${r.item}" de ${r.name}?`) && apagar(r.id)}>×</button>
+                  <button className="x" aria-label="Apagar (anfitrião)" onClick={() => confirm(`Apagar "${r.item}" de ${r.name}?`) && apagar(r.id)}><Ic n="fechar" /></button>
                 )}
               </div>
             ))}

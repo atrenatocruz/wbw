@@ -14,7 +14,7 @@ const PALAVRAS = [
   'Zombie', 'Vampiro', 'Fantasma', 'Robô', 'Ninja', 'Sereia', 'Pirata', 'Cowboy', 'Mágico', 'Super Mario',
 ]
 const baralhar = (a) => [...a].sort(() => Math.random() - 0.5)
-const EQUIPAS = [{ nome: 'Rosa', cor: 'var(--pink)' }, { nome: 'Lima', cor: 'var(--lime)' }]
+const EQUIPAS = [{ nome: 'Dourados', cor: 'var(--lime)' }, { nome: 'Vermelhos', cor: 'var(--red)' }]
 const TEMPO = 60
 
 // Mímica por equipas: 60s para a tua equipa adivinhar o máximo de palavras
@@ -61,7 +61,7 @@ export default function Mimica({ onClose }) {
   return (
     <div className="grande mimica" style={{ '--eq': eq.cor }}>
       <div className="grande-topo">
-        <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
+        <button className="redondo" onClick={onClose} aria-label="Fechar"><Ic n="fechar" /></button>
         <div className="mimica-placar">
           {EQUIPAS.map((e, i) => (
             <span key={e.nome} className={i === vez ? 'on' : ''} style={{ '--c': e.cor }}>
@@ -98,7 +98,7 @@ export default function Mimica({ onClose }) {
           <p className="mimica-vez">Tempo! ⏰</p>
           <p className="mimica-equipa">+{ronda}</p>
           <p className="baralho-dica">A equipa {eq.nome} acertou {ronda} {ronda === 1 ? 'palavra' : 'palavras'}.</p>
-          <button className="cta" onClick={seguinte}>Passa à equipa {EQUIPAS[1 - vez].nome} →</button>
+          <button className="cta" onClick={seguinte}>Passa à equipa {EQUIPAS[1 - vez].nome} <Ic n="seta" /></button>
         </div>
       )}
     </div>

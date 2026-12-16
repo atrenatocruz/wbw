@@ -57,7 +57,7 @@ export default function Musica({ name, estado }) {
     } catch (e) {
       setFeitas((x) => ({ ...x, [f.uri]: undefined }))
       setAviso(e.message === 'sem-aparelho'
-        ? 'O Spotify não está a tocar agora. Põe na playlist ou pede ao anfitrião para dar play.'
+        ? 'O Spotify não está a tocar. Põe na playlist ou pede ao anfitrião para dar play.'
         : 'Não deu para adicionar. Tenta outra vez.')
     }
   }
@@ -138,7 +138,7 @@ export default function Musica({ name, estado }) {
       {verLista && (
         <div className="grande">
           <div className="grande-topo">
-            <button className="redondo" onClick={() => setVerLista(false)} aria-label="Fechar">✕</button>
+            <button className="redondo" onClick={() => setVerLista(false)} aria-label="Fechar"><Ic n="fechar" /></button>
             <div className="grande-info">
               <b>{estado.playlist?.nome || 'Playlist'}</b>
               <span>{lista.length} {lista.length === 1 ? 'música' : 'músicas'}</span>

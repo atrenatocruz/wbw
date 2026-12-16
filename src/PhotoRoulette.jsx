@@ -70,7 +70,7 @@ export default function PhotoRoulette({ name, onClose }) {
   return (
     <div className="grande pr">
       <div className="grande-topo">
-        <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
+        <button className="redondo" onClick={onClose} aria-label="Fechar"><Ic n="fechar" /></button>
         <div className="grande-info">
           <b>Photo Roulette</b>
           <span>
@@ -166,7 +166,7 @@ function Sala({ p, name, recarregar, setErro }) {
   )
 
   async function comecar() {
-    try { await prComecar(p.id, escolherFotos(p.lista)) } catch { setErro('Não deu para começar.') }
+    try { await prComecar(p.id, escolherFotos(p.lista)) } catch { setErro('Não deu para começar. Tenta outra vez.') }
     recarregar()
   }
 }

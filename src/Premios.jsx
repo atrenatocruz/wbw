@@ -71,7 +71,7 @@ export default function Premios({ name, onClose }) {
   return (
     <div className="grande premios">
       <div className="grande-topo">
-        <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
+        <button className="redondo" onClick={onClose} aria-label="Fechar"><Ic n="fechar" /></button>
         <div className="grande-info">
           <b>Prémios da noite</b>
           <span>{eleitores} {eleitores === 1 ? 'pessoa votou' : 'pessoas votaram'}</span>

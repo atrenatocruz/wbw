@@ -45,7 +45,7 @@ export default function Votacao({ name, onClose }) {
   return (
     <div className="grande votacao">
       <div className="grande-topo">
-        <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
+        <button className="redondo" onClick={onClose} aria-label="Fechar"><Ic n="fechar" /></button>
         <div className="grande-info">
           <b>Votação ao vivo</b>
           <span>{total} {total === 1 ? 'voto' : 'votos'} · todos votam no telemóvel</span>

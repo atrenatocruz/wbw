@@ -18,12 +18,17 @@ function quando(d) {
   return hora(d)
 }
 
+const LOTE = 15 // fotos de cada vez
+const SEM = []
+
 export default function Timeline({ name }) {
   const [fotos, setFotos] = useState(null)
   const [reacoes, setReacoes] = useState([])
   const [aEnviar, setAEnviar] = useState(0)
   const [erro, setErro] = useState('')
   const [naFila, setNaFila] = useState(0)
+  const [mostrar, setMostrar] = useState(LOTE)
+  const fundo = useRef(null)
   const [recap, setRecap] = useState(() => new URLSearchParams(location.search).has('recap') && recapAberto())
 
   const load = () => listPhotos().then(setFotos).catch(() => { setErro('Não deu para carregar as fotos.'); setFotos((x) => x || []) })
@@ -40,6 +45,15 @@ export default function Timeline({ name }) {
     return () => { a(); b(); window.removeEventListener('wbw-fila', f) }
   }, [])
 
+  // Carrega mais fotos quando chegas perto do fim do feed
+  useEffect(() => {
+    const el = fundo.current
+    if (!el) return
+    const io = new IntersectionObserver((es) => es[0].isIntersecting && setMostrar((n) => n + LOTE), { rootMargin: '1200px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [fotos?.length, mostrar]) // recria a cada lote: se o fim ainda estiver à vista, carrega outro
+
   if (!online) return <p className="vazio">A timeline precisa de ligação ao servidor.</p>
 
   const enviar = async (e) => {
@@ -48,13 +62,13 @@ export default function Timeline({ name }) {
     if (!files.length) return
     setErro('')
     setAEnviar(files.length)
-    if (await enviarDaGaleria(files, name, setAEnviar)) setErro('Alguma foto não foi enviada. Tenta outra vez.')
+    if (await enviarDaGaleria(files, name, setAEnviar)) setErro('Algumas fotos não foram. Tenta outra vez.')
     load()
   }
 
   const apagar = async (row) => {
     if (!confirm('Apagar esta foto?')) return
-    await removePhoto(row).catch(() => setErro('Não deu para apagar.'))
+    await removePhoto(row).catch(() => setErro('Não deu para apagar. Tenta outra vez.'))
     load()
   }
 
@@ -77,6 +91,11 @@ export default function Timeline({ name }) {
     if (antes && new Date(antes.taken_at) >= MEIA_NOITE && new Date(f.taken_at) < MEIA_NOITE) feed.push({ meiaNoite: true })
     feed.push(f)
   })
+
+  // Reações agrupadas por foto (evita percorrer todas em cada post)
+  const porFoto = {}
+  reacoes.forEach((r) => (porFoto[r.photo_id] ||= []).push(r))
+  const visiveis = feed.slice(0, mostrar)
 
   return (
     <section>
@@ -101,10 +120,10 @@ export default function Timeline({ name }) {
       )}
 
       {fotos === null && <><Esqueleto tipo="post" /><Esqueleto tipo="post" /></>}
-      {fotos?.length === 0 && <Vazio ic="camara" titulo="Ainda não há fotos" texto="Tira a primeira com a bola rosa, em baixo." />}
+      {fotos?.length === 0 && <Vazio ic="camara" titulo="Ainda não há fotos" texto="Tira a primeira com a bola dourada, em baixo." />}
 
       <div className="feed">
-        {feed.map((f) => f.meiaNoite ? (
+        {visiveis.map((f) => f.meiaNoite ? (
           <div key="meia-noite" className="tl-meia-noite">
             <span>00:00</span>
             🎆 Feliz 2027! 🎆
@@ -114,12 +133,13 @@ export default function Timeline({ name }) {
             key={f.id}
             f={f}
             name={name}
-            reacoes={reacoes.filter((r) => r.photo_id === f.id)}
+            reacoes={porFoto[f.id] || SEM}
             reagir={reagir}
             apagar={apagar}
           />
         ))}
       </div>
+      {feed.length > mostrar && <div ref={fundo} className="feed-mais"><Esqueleto tipo="post" /></div>}
     </section>
   )
 }

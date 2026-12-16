@@ -1,3 +1,4 @@
+import Emoji from './Emoji.jsx'
 // Ícones da interface (mesmo traço dos ícones do menu). Os emojis ficam só para o conteúdo.
 const P = {
   camara: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
@@ -9,6 +10,7 @@ const P = {
   play: <path d="M8 5v14l11-7z" />,
   saltar: <><path d="M6 5v14l9-7z" /><path d="M18 5v14" /></>,
   mais: <path d="M12 5v14M5 12h14" />,
+  menos: <path d="M5 12h14" />,
   lista: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   lixo: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
   alvo: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r=".8" fill="currentColor" /></>,
@@ -33,6 +35,19 @@ const P = {
   pontos: <path d="M12 5h.01M12 12h.01M12 19h.01" strokeWidth="3" />,
 }
 
-export default function Ic({ n, className = '' }) {
+// Todos os ícones são emojis 3D. Só os "pontos" ficam desenhados: imitam o menu ⋮ do Chrome.
+const E = {
+  camara: '📷', check: '✅', dado: '🎲', roda: '🎡', cartas: '🃏', voto: '🗳️', play: '▶️', saltar: '⏭️',
+  lista: '📋', alvo: '🎯', trofeu: '🏆', relogio: '⏰', sair: '🚪',
+  olhos: '👀', fila: '🎶', 'cat-comida': '🍕', 'cat-bebida': '🍾', 'cat-doces': '🍰', 'cat-gelo': '🧊',
+  'cat-outros': '🎉', coroa: '👑', sino: '🔔', fechar: '✖️', seta: '➡️', baixo: '⬇️', partilhar: '📤',
+  maisquadrado: '🖼️', virar: '🔄', guardar: '📥', galeria: '🖼️',
+}
+
+// Símbolos (azuis e roxos no Fluent) ficam dourados, como o resto da app
+const SIMBOLOS = new Set(['fechar', 'mais', 'menos', 'seta', 'baixo', 'play', 'saltar', 'check', 'virar'])
+
+export default function Ic({ n, className = '', linha = false }) {
+  if (E[n] && !linha) return <Emoji e={E[n]} className={`ic ${SIMBOLOS.has(n) ? 'sym' : ''} ${className}`} />
   return <svg className={`ic ${className}`} viewBox="0 0 24 24" aria-hidden="true">{P[n]}</svg>
 }

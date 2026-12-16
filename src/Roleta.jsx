@@ -59,7 +59,7 @@ export default function Roleta({ name, onClose }) {
   return (
     <div className="grande roleta">
       <div className="grande-topo">
-        <button className="redondo" onClick={onClose} aria-label="Fechar">✕</button>
+        <button className="redondo" onClick={onClose} aria-label="Fechar"><Ic n="fechar" /></button>
         <div className="grande-info">
           <b>Roleta</b>
           <span>Quem sair, bebe. Ou escolhe o próximo jogo.</span>

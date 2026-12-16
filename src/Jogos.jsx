@@ -83,7 +83,7 @@ export default function Jogos({ name }) {
             <b>Prémios da noite</b>
             <small>{faseP === 'aberta' ? 'Votação aberta! Vota já.' : faseP === 'revelada' ? 'Vê os vencedores!' : 'Votação às 23h, vencedores à 1h'}</small>
           </div>
-          <span className="seta">→</span>
+          <span className="seta"><Ic n="seta" /></span>
         </button>
       )}
 
@@ -103,7 +103,7 @@ export default function Jogos({ name }) {
               </span>
               {temCartas(g) && <span className="jogo-tag">cartas</span>}
               {(g.nome === 'Mímica' || (g.nome === 'Photo Roulette' && online)) && <span className="jogo-tag">app</span>}
-              <span className="seta">{aberto === i ? '−' : '+'}</span>
+              <span className="seta"><Ic n={aberto === i ? 'menos' : 'mais'} /></span>
             </button>
             {aberto === i && (
               <div className="jogo-regras">
