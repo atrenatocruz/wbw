@@ -852,3 +852,8 @@ h1, h2, .contagem b, .slot-nome, .meia-noite p, .cat-tile b, .recap-numeros b, .
 }
 h1 em, h2 em, h1 i, h2 i { font-style: normal; }
 .contagem b { letter-spacing: 0; }
+
+/* Seta de instalar (iPhone): ícone de linha e espaço por cima */
+.instalar-seta { bottom: calc(10px + env(safe-area-inset-bottom)); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.instalar-seta .ic { width: 32px; height: 32px; stroke-width: 2.4; }
+.entrada-saltar { margin-bottom: 72px; }

@@ -121,7 +121,7 @@ function Instalar({ onSeguir }) {
       )}
 
       <button className="ghost entrada-saltar" onClick={onSeguir}>Continuar no browser</button>
-      {SAFARI_IOS && /iphone|ipod/i.test(ua) && <span className="instalar-seta" aria-hidden="true"><Ic n="baixo" /></span>}
+      {SAFARI_IOS && /iphone|ipod/i.test(ua) && <span className="instalar-seta" aria-hidden="true"><Ic n="baixo" linha /></span>}
     </div>
   )
 }
