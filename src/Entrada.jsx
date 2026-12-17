@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Logo from './Logo.jsx'
 import Countdown from './Contagem.jsx'
 import Ic from './Ic.jsx'
+import { ADMIN } from './store.js'
 
 const ua = navigator.userAgent
 const IOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -21,21 +22,19 @@ export default function Entrada({ onEnter }) {
     localStorage.setItem('wbw-instalar-visto', '1')
     setPasso('nome')
   }
-  // 6 toques seguidos em qualquer sítio ligam/desligam o modo anfitrião
-  const [host, setHost] = useState(() => localStorage.getItem('wbw-host') === '1')
-  const [aviso, setAviso] = useState(null)
+  // 10 toques seguidos em qualquer sítio: entra como super admin escondido (com modo anfitrião)
+  const [host] = useState(() => localStorage.getItem('wbw-host') === '1')
+  const [aviso] = useState(null)
   const toques = useRef([])
   const tocar = () => {
     const agora = Date.now()
-    toques.current = [...toques.current.filter((t) => agora - t < 2500), agora]
-    if (toques.current.length < 6) return
+    toques.current = [...toques.current.filter((t) => agora - t < 4000), agora]
+    if (toques.current.length < 10) return
     toques.current = []
-    const novo = !host
-    if (novo) localStorage.setItem('wbw-host', '1')
-    else localStorage.removeItem('wbw-host')
-    setHost(novo)
-    setAviso({ t: agora, txt: novo ? 'Modo anfitrião ligado' : 'Modo anfitrião desligado' })
-    navigator.vibrate?.(novo ? [80, 60, 80] : 60)
+    localStorage.setItem('wbw-host', '1')
+    localStorage.setItem('wbw-instalar-visto', '1')
+    navigator.vibrate?.([80, 60, 80])
+    onEnter(ADMIN)
   }
   return (
     <div onPointerDown={tocar}>

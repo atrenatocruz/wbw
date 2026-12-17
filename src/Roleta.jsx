@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listNames } from './store.js'
+import { ADMIN, listNames } from './store.js'
 import { Confetti } from './Lista.jsx'
 import Ic from './Ic.jsx'
 
@@ -23,7 +23,7 @@ export default function Roleta({ name, onClose }) {
   }, [])
   useEffect(() => localStorage.setItem('wbw-roleta', JSON.stringify(extra)), [extra])
 
-  const todos = [...new Set([name, ...daApp, ...extra].map((n) => n.trim()).filter(Boolean))]
+  const todos = [...new Set([name, ...daApp, ...extra].filter((n) => n !== ADMIN).map((n) => n.trim()).filter(Boolean))]
   const nomes = todos.filter((n) => !fora.includes(n))
   const a = 360 / Math.max(nomes.length, 1)
 

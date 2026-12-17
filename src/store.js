@@ -185,7 +185,7 @@ export async function toggleReaction(photoId, name, emoji, on) {
 export async function listNames() {
   if (!sb) return []
   const r = await Promise.all(['pessoas', 'items', 'photos'].map((t) => sb.from(t).select('name')))
-  return r.flatMap((x) => x.data || []).map((x) => x.name)
+  return r.flatMap((x) => x.data || []).map((x) => x.name).filter((n) => n !== ADMIN)
 }
 
 // Spotify do anfitrião (via função no servidor)
@@ -240,15 +240,19 @@ export async function mudarFasePremios(fase) {
   if (error) throw error
 }
 
+// Super admin escondido: não entra em listas nem aparece a ninguém
+export const ADMIN = 'admin·pda'
+const semAdmin = (n) => n !== ADMIN
+
 // Quem já entrou na app (para o "chegou à festa" e o recap)
 export async function entrar(name) {
-  if (!sb) return
+  if (!sb || name === ADMIN) return
   await sb.from('pessoas').upsert({ name }, { onConflict: 'name', ignoreDuplicates: true })
 }
 export async function listPessoas() {
   const { data, error } = await sb.from('pessoas').select('name, criado').order('criado')
   if (error) throw error
-  return data
+  return data.filter((p) => semAdmin(p.name))
 }
 // Avisos no telemóvel (web push)
 export const VAPID = 'BOvj-By1DLQ6HzRmT6qT9CzilOeX78rVfi8vlcj5xwN9S52zKkCNUnOy9DQGQ1WTIKuuKuCKWdcIwf_AJqR_J0U'
