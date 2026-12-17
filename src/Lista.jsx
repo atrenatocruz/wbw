@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addItem, addNeed, listItems, listNeeds, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
+import { addItem, addNeed, listItems, listNeeds, listPessoas, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Avisos from './Avisos.jsx'
@@ -198,11 +198,46 @@ export default function Lista({ name }) {
         )
       })}
 
+      {anfitriao && <NaApp items={items} />}
+
       {itemsRaw === null && <Esqueleto n={3} />}
       {itemsRaw?.length === 0 && <Vazio ic="lista" titulo="A lista ainda está vazia" texto="Sê o primeiro a dizer o que trazes." />}
       {!online && <p className="offline">Modo teste: a lista só fica guardada neste telemóvel.</p>}
       {confetti > 0 && <Confetti key={confetti} />}
     </section>
+  )
+}
+
+// Só anfitriões e admin: quem está na app e se já disse o que traz
+function NaApp({ items }) {
+  const [pessoas, setPessoas] = useState([])
+  useEffect(() => {
+    const load = () => listPessoas().then(setPessoas).catch(() => {})
+    load()
+    return subscribe(load, 'pessoas')
+  }, [])
+  const trazem = new Set(items.map((i) => i.name))
+  const lista = [...pessoas].sort((a, b) => trazem.has(a.name) - trazem.has(b.name))
+  const semNada = lista.filter((p) => !trazem.has(p.name)).length
+  const hora = (d) => new Date(d).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return (
+    <details className="faltas na-app">
+      <summary className="faltas-topo">
+        <h3><Ic n="coroa" /> Na app</h3>
+        <span>{pessoas.length}</span>
+      </summary>
+      <p className="na-app-resumo">{semNada} ainda sem dizer o que trazem</p>
+      {lista.map((p) => (
+        <div key={p.name} className="na-app-linha">
+          <span className="avatar">{p.name.trim()[0]?.toUpperCase()}</span>
+          <span className="card-txt">
+            <span className="what">{p.name}</span>
+            <span className="who">Entrou {hora(p.criado)}</span>
+          </span>
+          {trazem.has(p.name) ? <Ic n="check" /> : <small className="na-app-falta">falta</small>}
+        </div>
+      ))}
+    </details>
   )
 }
 

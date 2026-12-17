@@ -857,3 +857,12 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; }
 .instalar-seta { bottom: calc(10px + env(safe-area-inset-bottom)); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .instalar-seta .ic { width: 32px; height: 32px; stroke-width: 2.4; }
 .entrada-saltar { margin-bottom: 72px; }
+
+/* Lista de quem está na app (só anfitriões) */
+.na-app { margin-top: 24px; }
+.na-app summary { list-style: none; cursor: pointer; min-height: 44px; }
+.na-app summary::-webkit-details-marker { display: none; }
+.na-app-resumo { margin: 4px 0 8px; font-size: 14px; color: var(--muted); }
+.na-app-linha { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
+.na-app-linha .card-txt { flex: 1; min-width: 0; }
+.na-app-falta { font-size: 12px; color: var(--muted); }
