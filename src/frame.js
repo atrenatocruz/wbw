@@ -430,23 +430,9 @@ export const MOLDURAS = [
     nome: '🤲 Foto com o 6-7',
     fundo: BG,
     buraco: { x: 40, y: 40, w: W - 80, h: H - 300, r: 24 },
-    imagem: '/molduras/miudo67.jpg',
-    desenhar(ctx, b, img) {
-      // Autocolante com o miúdo do 6-7, ao lado de quem tira a foto
-      if (img) {
-        const h = 540, w = h * img.width / img.height
-        ctx.save()
-        ctx.translate(W - w / 2 - 40, b.y + b.h - h / 2 - 20)
-        ctx.rotate(0.05)
-        ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10
-        ctx.fillStyle = '#fff'
-        roundRect(ctx, -w / 2 - 14, -h / 2 - 14, w + 28, h + 28, 30); ctx.fill()
-        ctx.shadowColor = 'transparent'
-        ctx.save(); roundRect(ctx, -w / 2, -h / 2, w, h, 20); ctx.clip()
-        ctx.drawImage(img, -w / 2, -h / 2, w, h)
-        ctx.restore()
-        ctx.restore()
-      }
+    // Fundo da foto = o miúdo; da câmara só entram as pessoas (recorte)
+    recorte: '/molduras/miudo67-fundo.jpg',
+    desenhar(ctx) {
       // faixa de baixo
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.fillStyle = LIME
@@ -526,7 +512,7 @@ export async function camada(m) {
 
 // Desenha a fonte (vídeo, imagem ou canvas) dentro do buraco e a moldura por cima.
 // Sempre em resolução total para as letras ficarem nítidas no ecrã.
-export function compor(canvas, fonte, m, overlay, { espelho = false } = {}) {
+export function compor(canvas, fonte, m, overlay, { espelho = false, fundo = null } = {}) {
   if (canvas.width !== W) canvas.width = W
   if (canvas.height !== H) canvas.height = H
   const ctx = canvas.getContext('2d')
@@ -535,6 +521,11 @@ export function compor(canvas, fonte, m, overlay, { espelho = false } = {}) {
   const fh = fonte.videoHeight || fonte.height
   ctx.fillStyle = BG
   ctx.fillRect(0, 0, W, H)
+  if (fundo) {
+    const s = Math.max(b.w / fundo.width, b.h / fundo.height)
+    const sw = b.w / s, sh = b.h / s
+    ctx.drawImage(fundo, (fundo.width - sw) / 2, (fundo.height - sh) / 2, sw, sh, b.x, b.y, b.w, b.h)
+  }
   if (fw && fh) {
     const s = Math.max(b.w / fw, b.h / fh)
     const sw = b.w / s, sh = b.h / s

@@ -31,6 +31,23 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
     return () => { ok = false }
   }, [m])
 
+  // Moldura com recorte: carrega o fundo e o modelo que separa as pessoas
+  const [fundo, setFundo] = useState(null)
+  const [recorteOk, setRecorteOk] = useState(false)
+  const rec = useRef(null)
+  useEffect(() => {
+    setFundo(null)
+    if (!m.recorte) return
+    let ok = true
+    const i = new Image()
+    i.onload = () => ok && setFundo(i)
+    i.src = m.recorte
+    import('./recorte.js').then(async (mod) => { await mod.prepararRecorte(); rec.current = mod; ok && setRecorteOk(true) }).catch(() => {})
+    return () => { ok = false }
+  }, [m])
+  const corte = useRef(null)
+  const recortado = (fonte) => (m.recorte && recorteOk ? rec.current.recortar(fonte, corte.current ||= document.createElement('canvas')) || fonte : fonte)
+
   // Miniatura de cada moldura para as bolinhas
   useEffect(() => {
     MOLDURAS.forEach(async (x) => {
@@ -74,12 +91,12 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
     if (estado !== 'camara' || !overlay) return
     let raf
     const loop = () => {
-      if (video.current?.videoWidth) compor(canvas.current, video.current, m, overlay, { espelho: frente })
+      if (video.current?.videoWidth) compor(canvas.current, recortado(video.current), m, overlay, { espelho: frente, fundo })
       raf = requestAnimationFrame(loop)
     }
     loop()
     return () => cancelAnimationFrame(raf)
-  }, [estado, frente, overlay, m])
+  }, [estado, frente, overlay, m, fundo, recorteOk])
 
   const fecharAviso = (id, ms) => setTimeout(() => setAviso((a) => (a?.id === id ? null : a)), ms)
 
@@ -102,7 +119,8 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
   // Compõe a foto final com a moldura e agenda o envio
   const agendar = async (fonte) => {
     const c = document.createElement('canvas')
-    compor(c, fonte, m, overlay)
+    if (m.recorte && recorteOk) fonte = rec.current.recortar(fonte) || fonte
+    compor(c, fonte, m, overlay, { fundo })
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8))
     await enviarPendente() // se tirares outra logo a seguir, a anterior segue já
     const id = Date.now()
