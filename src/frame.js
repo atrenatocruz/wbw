@@ -429,22 +429,10 @@ export const MOLDURAS = [
     id: 'meet67',
     nome: '🤲 Foto com o 6-7',
     fundo: BG,
-    buraco: { x: 40, y: 40, w: W - 80, h: H - 300, r: 24 },
-    // Fundo da foto = o miúdo; da câmara só entram as pessoas (recorte)
+    // Sem moldura: o miúdo é o fundo e da câmara só entram as pessoas (recorte)
+    buraco: { x: 0, y: 0, w: W, h: H, r: 0 },
     recorte: '/molduras/miudo67-fundo.jpg',
-    desenhar(ctx) {
-      // faixa de baixo
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-      ctx.fillStyle = LIME
-      ctx.font = '84px Bungee'
-      ctx.fillText('MEET & GREET', W / 2, H - 175)
-      ctx.fillStyle = CREME
-      ctx.font = '600 40px Outfit, sans-serif'
-      ctx.fillText('com o miúdo do six seven 🤲', W / 2, H - 95)
-      ctx.fillStyle = '#8a7a5c'
-      ctx.font = '600 26px Outfit, sans-serif'
-      ctx.fillText('PDA 26/27 · edição limitada', W / 2, H - 45)
-    },
+    desenhar() {},
   },
   {
     id: 'polaroid',
