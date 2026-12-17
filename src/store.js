@@ -184,8 +184,8 @@ export async function toggleReaction(photoId, name, emoji, on) {
 // Nomes de quem já usou a app (lista e fotos), para a roleta
 export async function listNames() {
   if (!sb) return []
-  const [a, b] = await Promise.all([sb.from('items').select('name'), sb.from('photos').select('name')])
-  return [...(a.data || []), ...(b.data || [])].map((r) => r.name)
+  const r = await Promise.all(['pessoas', 'items', 'photos'].map((t) => sb.from(t).select('name')))
+  return r.flatMap((x) => x.data || []).map((x) => x.name)
 }
 
 // Spotify do anfitrião (via função no servidor)
