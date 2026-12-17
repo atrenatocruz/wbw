@@ -154,10 +154,22 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
     fecharAviso(p.id, 1500)
   }
 
-  const guardar = () => {
+  // Guardar na galeria: abre o menu de partilha ("Guardar imagem"); se não houver, descarrega
+  const guardar = async () => {
+    const nome = `pda-26-27-${aviso.id}.jpg`
+    try {
+      const blob = await fetch(aviso.url).then((r) => r.blob())
+      const file = new File([blob], nome, { type: 'image/jpeg' })
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] })
+        return
+      }
+    } catch (e) {
+      if (e?.name === 'AbortError') return // fechou o menu
+    }
     const a = document.createElement('a')
     a.href = aviso.url
-    a.download = `pda-26-27-${aviso.id}.jpg`
+    a.download = nome
     a.click()
   }
 
