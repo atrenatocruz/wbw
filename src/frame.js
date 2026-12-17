@@ -426,6 +426,41 @@ export const MOLDURAS = [
     },
   },
   {
+    id: 'meet67',
+    nome: '🤲 Foto com o 6-7',
+    fundo: BG,
+    buraco: { x: 40, y: 40, w: W - 80, h: H - 300, r: 24 },
+    imagem: '/molduras/miudo67.jpg',
+    desenhar(ctx, b, img) {
+      // Autocolante com o miúdo do 6-7, ao lado de quem tira a foto
+      if (img) {
+        const h = 540, w = h * img.width / img.height
+        ctx.save()
+        ctx.translate(W - w / 2 - 40, b.y + b.h - h / 2 - 20)
+        ctx.rotate(0.05)
+        ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10
+        ctx.fillStyle = '#fff'
+        roundRect(ctx, -w / 2 - 14, -h / 2 - 14, w + 28, h + 28, 30); ctx.fill()
+        ctx.shadowColor = 'transparent'
+        ctx.save(); roundRect(ctx, -w / 2, -h / 2, w, h, 20); ctx.clip()
+        ctx.drawImage(img, -w / 2, -h / 2, w, h)
+        ctx.restore()
+        ctx.restore()
+      }
+      // faixa de baixo
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillStyle = LIME
+      ctx.font = '84px Bungee'
+      ctx.fillText('MEET & GREET', W / 2, H - 175)
+      ctx.fillStyle = CREME
+      ctx.font = '600 40px Outfit, sans-serif'
+      ctx.fillText('com o miúdo do six seven 🤲', W / 2, H - 95)
+      ctx.fillStyle = '#8a7a5c'
+      ctx.font = '600 26px Outfit, sans-serif'
+      ctx.fillText('PDA 26/27 · edição limitada', W / 2, H - 45)
+    },
+  },
+  {
     id: 'polaroid',
     nome: '📷 Polaroid',
     fundo: '#fbf8f1',
@@ -484,7 +519,8 @@ export async function camada(m) {
   roundRect(ctx, b.x, b.y, b.w, b.h, b.r)
   ctx.fill()
   ctx.globalCompositeOperation = 'source-over'
-  m.desenhar(ctx, b)
+  const img = m.imagem ? await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = m.imagem }) : null
+  m.desenhar(ctx, b, img)
   return (cache[m.id] = c)
 }
 
