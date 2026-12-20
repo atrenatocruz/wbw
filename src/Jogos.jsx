@@ -7,6 +7,7 @@ import Roleta from './Roleta.jsx'
 import Votacao from './Votacao.jsx'
 import Mimica from './Mimica.jsx'
 import PhotoRoulette from './PhotoRoulette.jsx'
+import Infiltrado from './Infiltrado.jsx'
 import Premios, { fasePremios } from './Premios.jsx'
 import { online } from './store.js'
 import Ic from './Ic.jsx'
@@ -25,6 +26,7 @@ export default function Jogos({ name }) {
   const [votacao, setVotacao] = useState(false)
   const [mimica, setMimica] = useState(false)
   const [pr, setPr] = useState(false)
+  const [inf, setInf] = useState(false)
   const [premios, setPremios] = useState(() => new URLSearchParams(location.search).has('premios'))
   const faseP = fasePremios('auto')
 
@@ -102,7 +104,7 @@ export default function Jogos({ name }) {
                 <small>{g.resumo}</small>
               </span>
               {temCartas(g) && <span className="jogo-tag">cartas</span>}
-              {(g.nome === 'Mímica' || (g.nome === 'Photo Roulette' && online)) && <span className="jogo-tag">app</span>}
+              {(g.nome === 'Mímica' || (['Photo Roulette', 'Infiltrado'].includes(g.nome) && online)) && <span className="jogo-tag">app</span>}
               <span className="seta"><Ic n={aberto === i ? 'menos' : 'mais'} /></span>
             </button>
             {aberto === i && (
@@ -114,6 +116,9 @@ export default function Jogos({ name }) {
                 )}
                 {g.nome === 'Quem é mais provável' && online && (
                   <button className="cta pink jogar-cartas" onClick={() => setVotacao(true)}><Ic n="voto" /> Votar ao vivo</button>
+                )}
+                {g.nome === 'Infiltrado' && online && (
+                  <button className="cta jogar-cartas" onClick={() => setInf(true)}><Ic n="play" /> Jogar</button>
                 )}
                 {g.nome === 'Photo Roulette' && online && (
                   <button className="cta jogar-cartas" onClick={() => setPr(true)}><Ic n="play" /> Jogar</button>
@@ -133,6 +138,7 @@ export default function Jogos({ name }) {
       {votacao && <Votacao name={name} onClose={() => setVotacao(false)} />}
       {mimica && <Mimica onClose={() => setMimica(false)} />}
       {pr && <PhotoRoulette name={name} onClose={() => setPr(false)} />}
+      {inf && <Infiltrado name={name} onClose={() => setInf(false)} />}
       {premios && <Premios name={name} onClose={() => setPremios(false)} />}
     </section>
   )

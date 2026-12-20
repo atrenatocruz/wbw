@@ -117,6 +117,21 @@ export const JOGOS = [
     ],
   },
   {
+    nome: 'Infiltrado',
+    icon: '🕵️',
+    precisa: 'Os telemóveis (4 ou mais)',
+    resumo: 'Quem tem a palavra diferente?',
+    regras: [
+      'Cada um vê uma palavra secreta no seu telemóvel. Quase todos têm a mesma.',
+      'Os infiltrados têm uma palavra parecida e não sabem que são infiltrados.',
+      'A partir de 5 jogadores há um Mr. White, que não tem palavra nenhuma.',
+      'À vez, cada um diz uma pista sobre a sua palavra, sem a dizer.',
+      'Depois, todos votam em segredo em quem expulsar.',
+      'Se o Mr. White for expulso, pode adivinhar a palavra dos civis e ganhar.',
+      'Os civis ganham se expulsarem os infiltrados. Os infiltrados ganham se chegarem ao fim.',
+    ],
+  },
+  {
     nome: 'Photo Roulette',
     icon: '🖼️',
     precisa: 'Os telemóveis (3 ou mais)',

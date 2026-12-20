@@ -866,3 +866,69 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; }
 .na-app-linha { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
 .na-app-linha .card-txt { flex: 1; min-width: 0; }
 .na-app-falta { font-size: 12px; color: var(--muted); }
+
+/* Infiltrado */
+.inf .pr-corpo { gap: 16px; }
+.inf-hero { display: grid; justify-items: center; gap: 8px; text-align: center; padding-top: 6px; }
+.inf-hero p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.inf-hero .inf-hero-ic, .inf-hero-ic { width: 84px; height: 84px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45)); animation: flutua 3.5s ease-in-out infinite; }
+.inf-adivinha .inf-hero-ic { justify-self: center; }
+.inf-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inf-passos span { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 16px; background: var(--card); border: 1px solid rgba(255, 255, 255, .07); font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; }
+.inf-passos .emoji3d { width: 30px; height: 30px; }
+.inf-av { width: 32px; height: 32px; font-size: 14px; }
+.inf-av.fora { filter: grayscale(1); opacity: .45; }
+.inf-sala { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.inf-sala-j { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 16px; background: var(--card); border: 1px solid rgba(255, 255, 255, .07); font-weight: 600; min-width: 0; }
+.inf-sala-j span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inf-sala-j.eu { border-color: var(--lime); }
+.inf-sala-j.vazio { background: none; border-style: dashed; color: var(--muted); font-weight: 400; }
+.inf-sala-j.vazio .avatar { --cor: #3a342d; color: var(--muted); }
+.inf-acoes { display: grid; gap: 8px; margin-top: auto; padding-top: 8px; }
+.inf-acoes .cta { width: 100%; }
+.inf-centro { text-align: center; margin: 0; }
+.inf-palavra { position: relative; display: grid; justify-items: center; gap: 6px; width: 100%; min-height: 168px; align-content: center; padding: 22px 16px; border-radius: 22px; border: 1px dashed rgba(212, 162, 76, .45); background: repeating-linear-gradient(135deg, var(--card) 0 14px, #201c19 14px 28px); color: var(--text); overflow: hidden; }
+.inf-palavra.on { border-style: solid; border-color: var(--lime); background: radial-gradient(120% 100% at 50% 0%, rgba(212, 162, 76, .18), var(--card) 70%); animation: inf-vira .35s ease-out; }
+@keyframes inf-vira { from { transform: rotateX(70deg); opacity: .3; } }
+.inf-palavra small { color: var(--muted); font-size: 14px; }
+.inf-palavra b { font-family: 'Bricolage Grotesque', 'Outfit', sans-serif; font-weight: 800; font-size: 48px; line-height: 1.05; color: var(--lime); letter-spacing: -1px; }
+.inf-palavra .inf-palavra-tapa { font-size: 26px; color: var(--text); letter-spacing: -.5px; }
+.inf-palavra-ic { width: 48px; height: 48px; }
+.inf-aviso { margin: 0; display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: rgba(212, 162, 76, .12); font-size: 16px; }
+.inf-aviso .emoji3d { width: 24px; height: 24px; }
+.inf-aviso.fora { justify-content: center; color: var(--muted); background: var(--card); }
+.inf-saiu { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid rgba(212, 162, 76, .35); animation: inf-entra .4s cubic-bezier(.2, .9, .3, 1.2); }
+.inf-saiu-ic { width: 52px; height: 52px; flex: none; }
+.inf-saiu b { font-size: 20px; }
+.inf-saiu small { display: block; color: var(--lime); font-size: 14px; font-weight: 600; }
+@keyframes inf-entra { from { transform: scale(.9); opacity: 0; } }
+.inf-estado { display: flex; flex-wrap: wrap; gap: 6px; }
+.inf-estado span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--card); font-size: 14px; }
+.inf-estado .avatar { width: 24px; height: 24px; font-size: 12px; }
+.inf-estado span.fora { color: var(--muted); text-decoration: line-through; }
+.inf-ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.inf-ordem li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--card); font-weight: 600; }
+.inf-ordem li.eu { border: 1px solid var(--lime); }
+.inf-ordem li small { margin-left: auto; color: var(--lime); font-size: 12px; }
+.inf-num { width: 22px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.inf-fixo { width: 100%; margin-top: 4px; }
+.inf-barra { height: 8px; border-radius: 999px; background: var(--card); overflow: hidden; }
+.inf-barra i { display: block; height: 100%; background: var(--lime); border-radius: inherit; transition: width .4s; }
+.inf-votos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.inf-votos button { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 16px; background: var(--card); color: var(--text); border: 1px solid rgba(255, 255, 255, .08); font: 600 16px Outfit, sans-serif; text-align: left; }
+.inf-votos button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inf-votos button:active { transform: scale(.96); border-color: var(--lime); }
+.inf-adivinha { display: grid; gap: 10px; text-align: center; }
+.inf-adivinha input { background: var(--card); color: var(--text); border: 1px solid #3a342d; border-radius: 14px; padding: 14px; text-align: center; font-size: 20px; }
+.inf-vence { margin: 0; font-family: 'Bricolage Grotesque', 'Outfit', sans-serif; font-weight: 800; font-size: 34px; color: var(--lime); }
+.inf-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.inf-duas div { display: grid; gap: 2px; padding: 14px; border-radius: 16px; background: var(--card); text-align: center; }
+.inf-duas div.mau { border: 1px solid var(--lime); }
+.inf-duas small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+.inf-duas b { font-size: 20px; }
+.inf-papeis { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.inf-papeis li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: var(--card); font-weight: 600; }
+.inf-papeis li.mau { border: 1px solid var(--lime); }
+.inf-papeis small { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.inf-papeis small .emoji3d { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .inf-hero-ic, .inf-palavra.on, .inf-saiu { animation: none; } }

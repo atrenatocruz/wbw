@@ -234,3 +234,49 @@ grant select, insert, update, delete on public.pr_partidas to anon, authenticate
 grant select, insert, delete on public.pr_fotos to anon, authenticated;
 grant select, insert on public.pr_palpites to anon, authenticated;
 alter publication supabase_realtime add table public.pr_partidas, public.pr_fotos, public.pr_palpites;
+
+-- Infiltrado: palavras secretas, pistas em voz alta e voto secreto (cada um no seu telemóvel)
+create table public.inf_partidas (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  estado text not null default 'sala' check (estado in ('sala','jogo','voto','white','fim')),
+  ronda int not null default 1,
+  civil text,
+  infiltrado text,
+  ordem text[] not null default '{}',
+  ultimo text,
+  aviso text,
+  vencedor text
+);
+create table public.inf_jogadores (
+  partida_id uuid not null references public.inf_partidas(id) on delete cascade,
+  name text not null,
+  papel text check (papel in ('civil','infiltrado','white')),
+  vivo boolean not null default true,
+  created_at timestamptz not null default now(),
+  primary key (partida_id, name)
+);
+create table public.inf_votos (
+  partida_id uuid not null references public.inf_partidas(id) on delete cascade,
+  ronda int not null,
+  eleitor text not null,
+  alvo text not null,
+  primary key (partida_id, ronda, eleitor)
+);
+alter table public.inf_partidas enable row level security;
+alter table public.inf_jogadores enable row level security;
+alter table public.inf_votos enable row level security;
+create policy "ler inf partidas" on public.inf_partidas for select using (true);
+create policy "nova inf partida" on public.inf_partidas for insert with check (true);
+create policy "mudar inf partida" on public.inf_partidas for update using (true) with check (true);
+create policy "apagar inf partida" on public.inf_partidas for delete using (true);
+create policy "ler inf jogadores" on public.inf_jogadores for select using (true);
+create policy "entrar inf" on public.inf_jogadores for insert with check (true);
+create policy "mudar inf jogador" on public.inf_jogadores for update using (true) with check (true);
+create policy "sair inf" on public.inf_jogadores for delete using (true);
+create policy "ler inf votos" on public.inf_votos for select using (true);
+create policy "votar inf" on public.inf_votos for insert with check (true);
+grant select, insert, update, delete on public.inf_partidas to anon, authenticated;
+grant select, insert, update, delete on public.inf_jogadores to anon, authenticated;
+grant select, insert on public.inf_votos to anon, authenticated;
+alter publication supabase_realtime add table public.inf_partidas, public.inf_jogadores, public.inf_votos;
