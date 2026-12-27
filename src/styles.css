@@ -932,3 +932,24 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; }
 .inf-papeis small { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 400; }
 .inf-papeis small .emoji3d { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { .inf-hero-ic, .inf-palavra.on, .inf-saiu { animation: none; } }
+
+/* Cartas: nível, cartas próprias e Ring of Fire */
+.baralho-nivel { margin-top: 12px; }
+.baralho .ghost { flex: 1; min-height: 44px; }
+.baralho .ghost:disabled { opacity: .4; }
+.baralho-dica { margin-bottom: 12px; }
+.baralho-botoes + .baralho-botoes { margin-top: 10px; }
+.minhas-form { display: grid; gap: 10px; }
+.minhas-form textarea { width: 100%; box-sizing: border-box; resize: none; background: var(--card); color: var(--text); border: 1px solid #3a342d; border-radius: 14px; padding: 14px; font: 400 16px/1.4 Outfit, sans-serif; }
+.minhas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.minhas-lista li { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--card); }
+.minhas-lista li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rof-reis { display: flex; justify-content: center; gap: 10px; margin: 12px 0 0; }
+.rof-reis .emoji3d { flex: none; width: 28px; height: 28px; }
+.rof-reis .por-sair { filter: grayscale(1); opacity: .3; }
+.carta.rof { position: relative; background: #f4ead8; color: #121010; }
+.carta.rof b { font: 800 34px 'Bricolage Grotesque', Outfit, sans-serif; letter-spacing: -.8px; }
+.carta.rof span:not(.carta-logo) { font-size: 20px; }
+.carta.rof:disabled { opacity: 1; }
+.rof-canto { position: absolute; top: 18px; left: 20px; font: 600 26px/1.05 Outfit, sans-serif; text-align: center; }
+.rof-canto.verm { color: #b3301c; }

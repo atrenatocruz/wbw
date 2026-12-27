@@ -3,6 +3,7 @@ import { JOGOS } from './jogos.js'
 import { CARTAS } from './cartas.js'
 import { Confetti } from './Lista.jsx'
 import Baralho from './Baralho.jsx'
+import RingOfFire from './RingOfFire.jsx'
 import Roleta from './Roleta.jsx'
 import Votacao from './Votacao.jsx'
 import Mimica from './Mimica.jsx'
@@ -14,7 +15,7 @@ import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
 
 const CORES = ['#c8412b', '#d4a24c', '#8a7a5c', '#e8c77a', '#9fb8a8']
-const temCartas = (g) => Boolean(CARTAS[g.nome]) || g.nome === 'Verdade ou consequência'
+const temCartas = (g) => Boolean(CARTAS[g.nome]) || ['Verdade ou consequência', 'Ring of Fire'].includes(g.nome)
 
 export default function Jogos({ name }) {
   const [aberto, setAberto] = useState(null)
@@ -133,7 +134,9 @@ export default function Jogos({ name }) {
       </div>
       <p className="offline">Bebam com cabeça. Água também conta 💧</p>
 
-      {baralho && <Baralho jogo={baralho} onClose={() => setBaralho(null)} />}
+      {baralho && (baralho.nome === 'Ring of Fire'
+        ? <RingOfFire jogo={baralho} onClose={() => setBaralho(null)} />
+        : <Baralho jogo={baralho} onClose={() => setBaralho(null)} />)}
       {roleta && <Roleta name={name} onClose={() => setRoleta(false)} />}
       {votacao && <Votacao name={name} onClose={() => setVotacao(false)} />}
       {mimica && <Mimica onClose={() => setMimica(false)} />}

@@ -48,7 +48,7 @@ export const JOGOS = [
   {
     nome: 'Ring of Fire',
     icon: '👑',
-    precisa: 'Baralho e um copo grande',
+    precisa: 'Um copo grande. O baralho está na app',
     resumo: 'Cada carta tem uma regra.',
     regras: [
       'Cartas espalhadas à volta de um copo grande. À vez, tira-se uma.',
@@ -69,6 +69,28 @@ export const JOGOS = [
       'À vez, escolhes verdade ou consequência.',
       'O grupo faz a pergunta ou o desafio.',
       'Se não quiseres responder nem fazer, bebes.',
+    ],
+  },
+  {
+    nome: 'Preferias',
+    icon: '🤔',
+    precisa: 'Nada',
+    resumo: 'Duas opções. Só podes escolher uma.',
+    regras: [
+      'Alguém tira uma carta e lê-a em voz alta.',
+      'Ao 3, todos mostram um dedo para a primeira opção ou dois para a segunda.',
+      'Quem ficar em minoria bebe. Se houver empate, bebem todos.',
+    ],
+  },
+  {
+    nome: 'Cartas da festa',
+    icon: '🎉',
+    precisa: 'Nada',
+    resumo: 'Regras, duelos, desafios e sorte.',
+    regras: [
+      'À vez, cada um tira uma carta e faz o que lá está.',
+      'As cartas de regra valem até sair outra carta de regra.',
+      'Quem não quiser fazer a carta bebe.',
     ],
   },
   {
