@@ -9,9 +9,12 @@ const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
   { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#d4a24c' },
   { id: 'doces', label: 'Doces', icon: '🍰', cor: '#e8c77a' },
-  { id: 'gelo', label: 'Gelo e outros', icon: '🧊', cor: '#9fb8a8' },
+  { id: 'gelo', label: 'Gelo', icon: '🧊', cor: '#9fb8a8' },
+  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#b07a5a' },
 ]
-const catDe = (id) => CATS.find((c) => c.id === id) || CATS[4]
+// Nunca devolver undefined: uma categoria desconhecida (ex.: 'outros' vindo da base de dados)
+// fazia rebentar o separador todo ao ler catDe(x).id
+const catDe = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1]
 
 // Modo anfitrião: abre a app uma vez com ?anfitriao no link
 if (new URLSearchParams(location.search).has('anfitriao')) localStorage.setItem('wbw-host', '1')
