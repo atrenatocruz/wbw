@@ -953,3 +953,21 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; }
 .carta.rof:disabled { opacity: 1; }
 .rof-canto { position: absolute; top: 18px; left: 20px; font: 600 26px/1.05 Outfit, sans-serif; text-align: center; }
 .rof-canto.verm { color: #b3301c; }
+
+/* Info da festa, lembrete e bingo */
+.info-festa { margin: 0 0 16px; }
+.info-festa summary small { color: var(--lime); font-size: 14px; font-weight: 600; text-align: right; }
+.info-festa .na-app-linha > .emoji3d { width: 24px; height: 24px; flex: none; }
+.info-festa .card-txt { overflow-wrap: anywhere; }
+.info-festa a.cta { text-decoration: none; }
+.info-notas { white-space: pre-line; }
+.info-editar { width: 100%; margin-top: 8px; }
+.info-form { display: grid; gap: 10px; }
+.info-form label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.info-form input, .info-form textarea { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid #3a342d; border-radius: 14px; padding: 12px 14px; font: 400 16px/1.4 Outfit, sans-serif; resize: none; }
+.na-app-lembrar { display: flex; gap: 8px; margin-bottom: 10px; }
+.na-app-lembrar button { flex: 1; min-height: 44px; padding: 10px; font-size: 14px; }
+.bingo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bingo button { aspect-ratio: 1 / 1.15; min-width: 0; padding: 4px; border-radius: 12px; border: 1px solid #3a342d; background: var(--card); color: var(--text); font: 600 12px/1.2 Outfit, sans-serif; overflow-wrap: anywhere; }
+.bingo button.on { background: rgba(212, 162, 76, .25); border-color: var(--lime); }
+.bingo button.linha { background: var(--lime); color: var(--bg); }

@@ -9,6 +9,7 @@ import Votacao from './Votacao.jsx'
 import Mimica from './Mimica.jsx'
 import PhotoRoulette from './PhotoRoulette.jsx'
 import Infiltrado from './Infiltrado.jsx'
+import Bingo from './Bingo.jsx'
 import Premios, { fasePremios } from './Premios.jsx'
 import { online } from './store.js'
 import Ic from './Ic.jsx'
@@ -28,6 +29,7 @@ export default function Jogos({ name }) {
   const [mimica, setMimica] = useState(false)
   const [pr, setPr] = useState(false)
   const [inf, setInf] = useState(false)
+  const [bingo, setBingo] = useState(false)
   const [premios, setPremios] = useState(() => new URLSearchParams(location.search).has('premios'))
   const faseP = fasePremios('auto')
 
@@ -105,7 +107,7 @@ export default function Jogos({ name }) {
                 <small>{g.resumo}</small>
               </span>
               {temCartas(g) && <span className="jogo-tag">cartas</span>}
-              {(g.nome === 'Mímica' || (['Photo Roulette', 'Infiltrado'].includes(g.nome) && online)) && <span className="jogo-tag">app</span>}
+              {(g.nome === 'Mímica' || (['Photo Roulette', 'Infiltrado', 'Bingo da festa'].includes(g.nome) && online)) && <span className="jogo-tag">app</span>}
               <span className="seta"><Ic n={aberto === i ? 'menos' : 'mais'} /></span>
             </button>
             {aberto === i && (
@@ -120,6 +122,9 @@ export default function Jogos({ name }) {
                 )}
                 {g.nome === 'Infiltrado' && online && (
                   <button className="cta jogar-cartas" onClick={() => setInf(true)}><Ic n="play" /> Jogar</button>
+                )}
+                {g.nome === 'Bingo da festa' && online && (
+                  <button className="cta jogar-cartas" onClick={() => setBingo(true)}><Ic n="play" /> Ver o meu cartão</button>
                 )}
                 {g.nome === 'Photo Roulette' && online && (
                   <button className="cta jogar-cartas" onClick={() => setPr(true)}><Ic n="play" /> Jogar</button>
@@ -140,6 +145,7 @@ export default function Jogos({ name }) {
       {roleta && <Roleta name={name} onClose={() => setRoleta(false)} />}
       {votacao && <Votacao name={name} onClose={() => setVotacao(false)} />}
       {mimica && <Mimica onClose={() => setMimica(false)} />}
+      {bingo && <Bingo name={name} onClose={() => setBingo(false)} />}
       {pr && <PhotoRoulette name={name} onClose={() => setPr(false)} />}
       {inf && <Infiltrado name={name} onClose={() => setInf(false)} />}
       {premios && <Premios name={name} onClose={() => setPremios(false)} />}

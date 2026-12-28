@@ -421,3 +421,32 @@ export async function infAdivinhar(p, palpite) {
     : await infProxima(p, p.jogadores, { aviso: `O Mr. White disse "${palpite}" e falhou.` })
   await sb.from('inf_partidas').update(upd).eq('id', p.id).eq('estado', 'white')
 }
+
+// Info da festa (uma linha)
+export async function infoFesta() {
+  const { data, error } = await sb.from('info_festa').select('*').eq('id', 1).single()
+  if (error) throw error
+  return data
+}
+export async function gravarInfo({ morada, hora, wifi, wifi_pass, contactos, notas }) {
+  const { error } = await sb.from('info_festa').update({ morada, hora, wifi, wifi_pass, contactos, notas }).eq('id', 1)
+  if (error) throw error
+}
+
+// Aviso a quem ainda não disse o que traz: { enviados } ou { espera: true }
+export async function lembrarFaltas() {
+  const { data, error } = await sb.rpc('lembrar_faltas')
+  if (error) throw error
+  return data
+}
+
+// Bingo da festa
+export async function listBingo() {
+  const { data, error } = await sb.from('bingo').select('*')
+  if (error) throw error
+  return data.filter((b) => semAdmin(b.name))
+}
+export async function gravarBingo(row) {
+  const { error } = await sb.from('bingo').upsert(row, { onConflict: 'name' })
+  if (error) throw error
+}

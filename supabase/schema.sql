@@ -280,3 +280,58 @@ grant select, insert, update, delete on public.inf_partidas to anon, authenticat
 grant select, insert, update, delete on public.inf_jogadores to anon, authenticated;
 grant select, insert on public.inf_votos to anon, authenticated;
 alter publication supabase_realtime add table public.inf_partidas, public.inf_jogadores, public.inf_votos;
+
+-- Info da festa (uma só linha, os anfitriões editam na app)
+create table public.info_festa (
+  id int primary key default 1 check (id = 1),
+  morada text not null default '' check (char_length(morada) <= 200),
+  hora text not null default '' check (char_length(hora) <= 80),
+  wifi text not null default '' check (char_length(wifi) <= 80),
+  wifi_pass text not null default '' check (char_length(wifi_pass) <= 80),
+  contactos text not null default '' check (char_length(contactos) <= 300),
+  notas text not null default '' check (char_length(notas) <= 500)
+);
+insert into public.info_festa (id) values (1);
+alter table public.info_festa enable row level security;
+create policy "ler info" on public.info_festa for select using (true);
+create policy "mudar info" on public.info_festa for update using (true) with check (true);
+grant select, update on public.info_festa to anon, authenticated;
+
+-- Bingo: casas marcadas por cada pessoa (o cartão sai do nome, não se guarda)
+create table public.bingo (
+  name text primary key check (char_length(name) between 1 and 40),
+  marcas int[] not null default '{}' check (cardinality(marcas) <= 16),
+  linha timestamptz,
+  cheio timestamptz
+);
+alter table public.bingo enable row level security;
+create policy "ler bingo" on public.bingo for select using (true);
+create policy "jogar bingo" on public.bingo for insert with check (true);
+create policy "marcar bingo" on public.bingo for update using (true) with check (true);
+grant select, insert, update on public.bingo to anon, authenticated;
+alter publication supabase_realtime add table public.info_festa, public.bingo;
+
+-- Lembrete a quem está na app e ainda não disse o que traz. Texto fixo e no máximo 1 por hora
+create table public.lembretes (id int primary key default 1 check (id = 1), ultimo timestamptz not null default '-infinity');
+insert into public.lembretes (id) values (1);
+alter table public.lembretes enable row level security;
+revoke all on public.lembretes from anon, authenticated;
+create function public.lembrar_faltas() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare n int := 0; r record;
+begin
+  update lembretes set ultimo = now() where id = 1 and ultimo < now() - interval '1 hour';
+  if not found then return jsonb_build_object('espera', true); end if;
+  for r in
+    select p.name from pessoas p
+    where not exists (select 1 from items i where i.name = p.name)
+      and exists (select 1 from push_subs s where s.name = p.name)
+  loop
+    perform avisar('O que trazes para a festa?', 'Ainda não disseste na app. Escolhe uma coisa da lista.', '/', r.name);
+    n := n + 1;
+  end loop;
+  if n = 0 then update lembretes set ultimo = '-infinity' where id = 1; end if;
+  return jsonb_build_object('enviados', n);
+end $$;
+revoke execute on function public.lembrar_faltas() from public;
+grant execute on function public.lembrar_faltas() to anon, authenticated;

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { addItem, addNeed, listItems, listNeeds, listPessoas, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
+import { addItem, addNeed, lembrarFaltas, listItems, listNeeds, listPessoas, online, removeItem, removeNeed, subscribe, updateItem } from './store.js'
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Avisos from './Avisos.jsx'
+import Info from './Info.jsx'
 
 const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
@@ -93,6 +94,7 @@ export default function Lista({ name }) {
       <p className="sub">{pessoas} {pessoas === 1 ? 'pessoa já disse o que traz' : 'pessoas já disseram o que trazem'}</p>
 
       <Avisos name={name} />
+      <Info anfitriao={anfitriao} />
 
       <div className="cats-resumo">
         {CATS.map((c) => {
@@ -219,6 +221,27 @@ function NaApp({ items }) {
   const trazem = new Set(items.map((i) => i.name))
   const lista = [...pessoas].sort((a, b) => trazem.has(a.name) - trazem.has(b.name))
   const semNada = lista.filter((p) => !trazem.has(p.name)).length
+  const [aviso, setAviso] = useState('')
+  const [aEnviar, setAEnviar] = useState(false)
+  const lembrar = async () => {
+    if (!confirm('Mandar um aviso a quem ainda não disse o que traz?')) return
+    setAEnviar(true)
+    try {
+      const r = await lembrarFaltas()
+      setAviso(r.espera ? 'Já foi enviado há menos de 1 hora.'
+        : r.enviados ? `Aviso enviado a ${r.enviados} de ${semNada}. ${r.enviados < semNada ? 'Os outros não têm avisos ligados: manda a mensagem no grupo.' : ''}`
+        : 'Ninguém tem avisos ligados. Manda a mensagem no grupo.')
+    } catch { setAviso('Não deu para enviar. Tenta outra vez.') }
+    setAEnviar(false)
+  }
+  const partilhar = async () => {
+    const nomes = lista.filter((p) => !trazem.has(p.name)).map((p) => p.name).join(', ')
+    const text = `Ainda falta dizerem o que trazem para a festa: ${nomes}. É aqui: https://pda2627.vercel.app`
+    try {
+      if (navigator.share) await navigator.share({ text })
+      else { await navigator.clipboard.writeText(text); setAviso('Mensagem copiada.') }
+    } catch (e) { if (e.name !== 'AbortError') setAviso('Não deu para partilhar.') }
+  }
   const hora = (d) => new Date(d).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   return (
     <details className="faltas na-app">
@@ -227,6 +250,13 @@ function NaApp({ items }) {
         <span>{pessoas.length}</span>
       </summary>
       <p className="na-app-resumo">{semNada} ainda sem dizer o que trazem</p>
+      {semNada > 0 && (
+        <div className="na-app-lembrar">
+          <button className="cta" disabled={aEnviar} onClick={lembrar}><Ic n="sino" /> Lembrar</button>
+          <button className="ghost" onClick={partilhar}>Mandar ao grupo</button>
+        </div>
+      )}
+      {aviso && <p className="na-app-resumo" role="status">{aviso}</p>}
       {lista.map((p) => (
         <div key={p.name} className="na-app-linha">
           <span className="avatar">{p.name.trim()[0]?.toUpperCase()}</span>

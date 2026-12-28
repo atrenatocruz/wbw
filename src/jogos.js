@@ -154,6 +154,18 @@ export const JOGOS = [
     ],
   },
   {
+    nome: 'Bingo da festa',
+    icon: '🎱',
+    precisa: 'O telemóvel e olho vivo',
+    resumo: 'Dura a noite toda.',
+    regras: [
+      'Cada um tem um cartão diferente, com 16 coisas que podem acontecer.',
+      'Quando vires uma acontecer, toca na casa.',
+      'Quem fizer 4 em linha grita "Bingo!" e distribui 5 goles.',
+      'Se encheres o cartão, bebem todos menos tu.',
+    ],
+  },
+  {
     nome: 'Photo Roulette',
     icon: '🖼️',
     precisa: 'Os telemóveis (3 ou mais)',
