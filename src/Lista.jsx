@@ -4,6 +4,7 @@ import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Avisos from './Avisos.jsx'
 import Info from './Info.jsx'
+import { eAnfitriao } from './anfitriao.js'
 
 const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
@@ -16,9 +17,6 @@ const CATS = [
 // fazia rebentar o separador todo ao ler catDe(x).id
 const catDe = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1]
 
-// Modo anfitrião: abre a app uma vez com ?anfitriao no link
-if (new URLSearchParams(location.search).has('anfitriao')) localStorage.setItem('wbw-host', '1')
-
 // Palavras "a sério" de um texto, sem acentos nem números (para apanhar repetidos)
 const VAZIAS = ['garrafa', 'garrafas', 'pacote', 'pacotes', 'caixa', 'caixas', 'litro', 'litros', 'saco', 'sacos', 'para', 'com', 'umas', 'uns', 'muito', 'muitos']
 const palavras = (t) =>
@@ -27,7 +25,7 @@ const palavras = (t) =>
 const parecido = (a, b) => palavras(a).some((x) => palavras(b).some((y) => x.slice(0, 4) === y.slice(0, 4) && (x.startsWith(y) || y.startsWith(x))))
 
 export default function Lista({ name }) {
-  const anfitriao = localStorage.getItem('wbw-host') === '1'
+  const anfitriao = eAnfitriao()
   const [itemsRaw, setItems] = useState(null) // null = ainda a carregar
   const items = itemsRaw || []
   const [needs, setNeeds] = useState([])

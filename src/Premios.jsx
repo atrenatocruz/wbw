@@ -4,6 +4,7 @@ import { listNames, mudarFasePremios, premios, subscribe, votarPremio } from './
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Emoji from './Emoji.jsx'
+import { eAnfitriao } from './anfitriao.js'
 
 export const CATEGORIAS = [
   { id: 'visual', icon: '👗', nome: 'Melhor visual' },
@@ -33,7 +34,7 @@ export default function Premios({ name, onClose }) {
   const [revelados, setRevelados] = useState(0)
   const [festa, setFesta] = useState(0)
   const [erro, setErro] = useState('')
-  const host = localStorage.getItem('wbw-host') === '1'
+  const host = eAnfitriao()
 
   const carregar = () => premios().then(setDados).catch(() => setErro('Sem ligação.'))
   useEffect(() => {

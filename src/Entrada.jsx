@@ -3,6 +3,7 @@ import Logo from './Logo.jsx'
 import Countdown from './Contagem.jsx'
 import Ic from './Ic.jsx'
 import { ADMIN } from './store.js'
+import { CODIGO, eAnfitriao, tentarAnfitriao } from './anfitriao.js'
 
 const ua = navigator.userAgent
 const IOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -22,16 +23,26 @@ export default function Entrada({ onEnter }) {
     localStorage.setItem('wbw-instalar-visto', '1')
     setPasso('nome')
   }
-  // 10 toques seguidos em qualquer sítio: entra como super admin escondido (com modo anfitrião)
-  const [host] = useState(() => localStorage.getItem('wbw-host') === '1')
-  const [aviso] = useState(null)
+  // 10 toques seguidos em qualquer sítio (ou ?anfitriao no link): pede o código de anfitrião
+  const [host] = useState(() => eAnfitriao())
+  const [pedir, setPedir] = useState(() => new URLSearchParams(location.search).has('anfitriao'))
+  const [codigo, setCodigo] = useState('')
+  const [erroCodigo, setErroCodigo] = useState('')
   const toques = useRef([])
   const tocar = () => {
     const agora = Date.now()
     toques.current = [...toques.current.filter((t) => agora - t < 4000), agora]
     if (toques.current.length < 10) return
     toques.current = []
-    localStorage.setItem('wbw-host', '1')
+    navigator.vibrate?.(60)
+    setErroCodigo('')
+    setPedir(true)
+  }
+  const entrarComoAnfitriao = (e) => {
+    e.preventDefault()
+    const r = tentarAnfitriao(codigo)
+    if (r === 'sem-codigo') return setErroCodigo('Falta definir VITE_HOST_CODE no Vercel e voltar a publicar.')
+    if (r === 'errado') return setErroCodigo('Código errado.')
     localStorage.setItem('wbw-instalar-visto', '1')
     navigator.vibrate?.([80, 60, 80])
     onEnter(ADMIN)
@@ -39,8 +50,27 @@ export default function Entrada({ onEnter }) {
   return (
     <div onPointerDown={tocar}>
       {host && <div className="modo-host"><Ic n="coroa" /> Modo anfitrião</div>}
-      {aviso && <div key={aviso.t} className="chegou host-aviso" role="status">{aviso.txt}</div>}
       {passo === 'instalar' ? <Instalar onSeguir={seguir} /> : <Nome onEnter={onEnter} />}
+      {pedir && (
+        <div className="desafio-fundo">
+          <form className="desafio-pop" onSubmit={entrarComoAnfitriao}>
+            <span className="desafio-icon"><Ic n="coroa" /></span>
+            <small>Modo anfitrião</small>
+            <input
+              autoFocus
+              type="password"
+              inputMode="text"
+              placeholder="Código de anfitrião"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
+              aria-label="Código de anfitrião"
+            />
+            {erroCodigo && <p className="erro">{erroCodigo}</p>}
+            <button className="cta" disabled={!codigo.trim() || !CODIGO}>Entrar</button>
+            <button type="button" className="ghost" onClick={() => { setPedir(false); setCodigo(''); setErroCodigo('') }}>Cancelar</button>
+          </form>
+        </div>
+      )}
     </div>
   )
 }
