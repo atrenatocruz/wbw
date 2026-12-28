@@ -1,0 +1,16 @@
+{
+  "name": "pda-bot",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=../.env --env-file=.env bot.js",
+    "test": "node --env-file=../.env --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "baileys": "7.3.1",
+    "pino": "10.4.0",
+    "qrcode-terminal": "0.12.0"
+  }
+}
