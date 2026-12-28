@@ -228,7 +228,7 @@ function NaApp({ items }) {
     setAEnviar(true)
     try {
       const r = await lembrarFaltas()
-      setAviso(r.espera ? 'Já foi enviado há menos de 1 hora.'
+      setAviso(r.espera ? 'Já foi enviado hoje. Só dá uma vez por dia.'
         : r.enviados ? `Aviso enviado a ${r.enviados} de ${semNada}. ${r.enviados < semNada ? 'Os outros não têm avisos ligados: manda a mensagem no grupo.' : ''}`
         : 'Ninguém tem avisos ligados. Manda a mensagem no grupo.')
     } catch { setAviso('Não deu para enviar. Tenta outra vez.') }

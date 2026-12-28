@@ -311,7 +311,7 @@ create policy "marcar bingo" on public.bingo for update using (true) with check 
 grant select, insert, update on public.bingo to anon, authenticated;
 alter publication supabase_realtime add table public.info_festa, public.bingo;
 
--- Lembrete a quem está na app e ainda não disse o que traz. Texto fixo e no máximo 1 por hora
+-- Lembrete a quem está na app e ainda não disse o que traz. Texto fixo e no máximo 1 por dia
 create table public.lembretes (id int primary key default 1 check (id = 1), ultimo timestamptz not null default '-infinity');
 insert into public.lembretes (id) values (1);
 alter table public.lembretes enable row level security;
@@ -320,7 +320,8 @@ create function public.lembrar_faltas() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare n int := 0; r record;
 begin
-  update lembretes set ultimo = now() where id = 1 and ultimo < now() - interval '1 hour';
+  update lembretes set ultimo = now() where id = 1
+    and (ultimo at time zone 'Europe/Lisbon')::date < (now() at time zone 'Europe/Lisbon')::date;
   if not found then return jsonb_build_object('espera', true); end if;
   for r in
     select p.name from pessoas p
