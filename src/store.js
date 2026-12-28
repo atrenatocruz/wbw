@@ -79,13 +79,21 @@ export function photoUrl(path) {
 // Miniatura pequena para a grelha da timeline
 async function miniatura(blob) {
   const img = await createImageBitmap(blob)
-  const s = 400 / img.width
+  const s = Math.min(1, 400 / img.width)
   const c = document.createElement('canvas')
-  c.width = 400
+  c.width = Math.round(img.width * s)
   c.height = Math.round(img.height * s)
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
   return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.7))
 }
+
+// Erro que não vale a pena repetir: o ficheiro é grande de mais, a base recusou, etc.
+// Sem isto, uma foto que falha sempre ficava à frente da fila para sempre.
+const permanente = (e) => {
+  const st = e?.statusCode || e?.status
+  return typeof st === 'number' && st >= 400 && st < 500 && st !== 408 && st !== 429
+}
+const MAX_TENTATIVAS = 6
 
 // Envia uma foto. O id torna o envio repetível sem duplicar (útil para a fila)
 async function subirFoto({ id, blob, name, takenAt, desafio }) {
@@ -94,7 +102,8 @@ async function subirFoto({ id, blob, name, takenAt, desafio }) {
   const opts = { contentType: 'image/jpeg', upsert: true }
   const [a, b] = await Promise.all([
     sb.storage.from('fotos').upload(path, blob, opts),
-    miniatura(blob).then((t) => sb.storage.from('fotos').upload(thumb, t, opts)),
+    // A miniatura é um extra: se falhar, a foto sobe na mesma
+    miniatura(blob).then((t) => sb.storage.from('fotos').upload(thumb, t, opts)).catch(() => ({ error: true })),
   ])
   if (a.error) throw a.error
   const { error } = await sb.from('photos').upsert(
@@ -125,15 +134,17 @@ const avisarFila = async () => {
   window.dispatchEvent(new CustomEvent('wbw-fila', { detail: n }))
   return n
 }
+const avisarFalhadas = (n) => window.dispatchEvent(new CustomEvent('wbw-fila-falhou', { detail: n }))
 export const contarFila = avisarFila
 
-// Devolve 'enviada' ou 'na-fila'
+// Devolve 'enviada', 'na-fila' ou 'falhou' (esta não vale a pena repetir)
 export async function addPhoto(blob, name, takenAt, desafio = null) {
-  const item = { id: crypto.randomUUID(), blob, name, takenAt: takenAt.toISOString(), desafio }
+  const item = { id: crypto.randomUUID(), blob, name, takenAt: takenAt.toISOString(), desafio, tentativas: 0 }
   try {
     await subirFoto(item)
     return 'enviada'
-  } catch {
+  } catch (e) {
+    if (permanente(e)) return 'falhou'
     await fila('readwrite', (s) => s.put(item))
     avisarFila()
     return 'na-fila'
@@ -146,12 +157,25 @@ export async function processarFila() {
   aProcessar = true
   try {
     const itens = await fila('readonly', (s) => s.getAll())
+    let desistiram = 0
     for (const item of itens || []) {
       try {
         await subirFoto(item)
         await fila('readwrite', (s) => s.delete(item.id))
-      } catch { break } // sem rede: tenta mais tarde
+      } catch (e) {
+        // Problema do próprio ficheiro: conta a tentativa e segue para a próxima,
+        // em vez de deixar a fila parada nesta foto para sempre.
+        if (!permanente(e)) break // rede ou servidor em baixo: tenta mais tarde
+        const tentativas = (item.tentativas || 0) + 1
+        if (tentativas >= MAX_TENTATIVAS) {
+          await fila('readwrite', (s) => s.delete(item.id))
+          desistiram++
+        } else {
+          await fila('readwrite', (s) => s.put({ ...item, tentativas }))
+        }
+      }
     }
+    if (desistiram) avisarFalhadas(desistiram)
   } finally {
     aProcessar = false
     avisarFila()
