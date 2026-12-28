@@ -89,9 +89,11 @@ async function miniatura(blob) {
 
 // Erro que não vale a pena repetir: o ficheiro é grande de mais, a base recusou, etc.
 // Sem isto, uma foto que falha sempre ficava à frente da fila para sempre.
+// O armazenamento manda o estado em texto ('413'); a tabela só manda o código do
+// Postgres (22 e 23: dados recusados, 42: sem permissão).
 const permanente = (e) => {
-  const st = e?.statusCode || e?.status
-  return typeof st === 'number' && st >= 400 && st < 500 && st !== 408 && st !== 429
+  const st = Number(e?.statusCode) || e?.status
+  return (st >= 400 && st < 500 && st !== 408 && st !== 429) || /^(22|23|42)...$/.test(e?.code || '')
 }
 const MAX_TENTATIVAS = 6
 

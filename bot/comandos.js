@@ -17,6 +17,9 @@ A app: ${APP}`
 
 const EMOJI = { comida: '🍕', bebida: '🍾', doces: '🍰', gelo: '🧊' }
 
+// A app junta 'gelo' e 'outros' numa só categoria. O bot grava 'gelo', que todas as versões da app mostram
+export const eDe = (i, cat) => i.category === cat || (cat === 'gelo' && i.category === 'outros')
+
 const limpo = (t) => t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 const palavras = (t) => limpo(t).split(/[^a-z0-9]+/).filter((w) => w.length >= 3)
 const igual = (a, b) => a === b || a === `${b}s` || b === `${a}s`
@@ -39,7 +42,7 @@ export function nomeNaApp(nome, pessoas) {
   return primeiro.length === 1 ? primeiro[0] : nome.trim().slice(0, 40)
 }
 
-const linhas = (items, cat) => items.filter((i) => i.category === cat).map((i) => `• ${i.item} (${i.name})`).join('\n')
+const linhas = (items, cat) => items.filter((i) => eDe(i, cat)).map((i) => `• ${i.item} (${i.name})`).join('\n')
 const seccao = (titulo, items, cat) => `${titulo}\n${linhas(items, cat) || 'Ainda ninguém disse nada 🥺'}`
 
 // Devolve a resposta, ou null se o texto não for um comando
@@ -85,7 +88,7 @@ export async function comando(texto, { nome, dados, separar }) {
       const menos = tratadas.length ? `\n${tratadas.length === 1 ? 'Menos uma coisa' : `Menos ${tratadas.length} coisas`} a faltar: ${tratadas.map((n) => n.item).join(', ')} ✅` : ''
       if (rows.length === 1) return `Boa, ${name}! Já pus *${rows[0].item}* na lista 💛${menos}`
       const grupos = Object.entries(EMOJI).flatMap(([c, e]) => {
-        const r = rows.filter((x) => x.category === c)
+        const r = rows.filter((x) => eDe(x, c))
         return r.length ? [`${e} ${r.map((x) => x.item).join(', ')}`] : []
       })
       return `Boa, ${name}! Já pus na lista 💛\n${grupos.join('\n')}${menos}`

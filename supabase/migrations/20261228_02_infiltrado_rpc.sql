@@ -170,15 +170,20 @@ language sql immutable as $$
 $$;
 revoke execute on function public.inf_limpo(text) from public, anon, authenticated;
 
--- Ordem das pistas: só quem está em jogo e o Mr. White nunca começa
+-- Ordem das pistas: só quem está em jogo e o Mr. White nunca começa.
+-- Sorteia-se quem abre (sem o Mr. White) e depois os outros todos, com ele no meio:
+-- se ficasse sempre em último, a ordem dizia quem ele é.
 create or replace function public.inf_ordem(p_partida uuid) returns text[]
 language sql security definer set search_path = public as $$
-  select coalesce(array_agg(name order by (papel = 'white')::int, r), '{}'::text[])
-  from (
-    select name, papel, row_number() over (order by random()) r
+  with vivos as materialized (
+    select name, papel, random() as r1, random() as r2
     from public.inf_jogadores
     where partida_id = p_partida and vivo
-  ) s;
+  ), abre as (
+    select name from vivos where papel is distinct from 'white' order by r1 limit 1
+  )
+  select coalesce(array_agg(v.name order by (v.name = a.name) desc, v.r2), '{}'::text[])
+  from vivos v left join abre a on true;
 $$;
 revoke execute on function public.inf_ordem(uuid) from public, anon, authenticated;
 
@@ -200,7 +205,7 @@ begin
            'name', j.name,
            'vivo', j.vivo,
            -- o papel de quem já saiu é público; o dos que estão a jogar não
-           'papel', case when p.estado = 'fim' or j.papel = 'white' or not j.vivo then j.papel end
+           'papel', case when p.estado = 'fim' or not j.vivo then j.papel end
          ) order by j.created_at), '[]'::jsonb)
     into jog
     from public.inf_jogadores j where j.partida_id = p.id;

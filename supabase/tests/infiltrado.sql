@@ -35,11 +35,11 @@ begin
   e := public.inf_estado('Ana');
   assert not exists (
     select 1 from jsonb_array_elements(e->'jogadores') j
-     where j->>'papel' is not null and j->>'papel' <> 'white'
-  ), 'os papeis dos outros nao podem ir no estado (so o Mr. White)';
+     where j->>'papel' is not null
+  ), 'os papeis nao podem ir no estado, nem o do Mr. White';
   assert (e->>'civil') is null, 'a palavra dos civis nao pode ir no estado';
   assert (e->>'infiltrado') is null, 'a palavra dos infiltrados nao pode ir no estado';
-  assert (e->'meu'->>'palavra') is not null, 'a minha palavra tem de aparecer';
+  assert (e->'meu'->>'palavra') is not null or (e->'meu'->>'papel') = 'white', 'a minha palavra tem de aparecer';
   assert (e->'meu'->>'papel') is null or (e->'meu'->>'papel') = 'white',
     'so o Mr. White sabe o seu papel antes do fim';
   assert public.inf_estado('Ninguem') ->> 'estado' = 'jogo', 'quem nao joga tambem ve o estado';
@@ -190,7 +190,7 @@ begin
     'o papel de quem foi expulso tem de aparecer';
   -- e os que continuam a jogar continuam escondidos
   assert not exists (select 1 from jsonb_array_elements(e->'jogadores') j
-                      where (j->>'vivo')::boolean and j->>'papel' is not null and j->>'papel' <> 'white'),
+                      where (j->>'vivo')::boolean and j->>'papel' is not null),
     'quem continua a jogar nao pode revelar o papel';
 
   -- 2. expulsar o Mr. White e ele falha

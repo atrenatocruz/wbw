@@ -6,9 +6,16 @@ const PAGINAS = `${VERSAO}-paginas`
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
-    // A página inicial fica guardada logo, para haver o que mostrar sem rede
-    const c = await caches.open(PAGINAS)
-    await c.addAll(['/']).catch(() => {})
+    // A página inicial fica guardada logo, com o JS e o CSS dela: na primeira visita
+    // são pedidos antes de o service worker existir, e sem eles abria em branco
+    try {
+      const r = await fetch('/')
+      if (r.ok) {
+        const html = await r.clone().text()
+        await (await caches.open(ESTATICOS)).addAll([...new Set(html.match(/\/assets\/[^"]+/g))])
+        await (await caches.open(PAGINAS)).put('/', r)
+      }
+    } catch {}
     await self.skipWaiting()
   })())
 })
@@ -63,7 +70,7 @@ self.addEventListener('fetch', (e) => {
   // É isto que faltava: o index era guardado mas o JS e o CSS não, e a app abria em branco.
   e.respondWith((async () => {
     const c = await caches.open(nome)
-    const guardado = await c.match(req)
+    const guardado = await c.match(req, { ignoreVary: true }) // o pedido da página leva Origin, o da instalação não
     const daRede = fetch(req).then((r) => {
       if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone())
       return r
