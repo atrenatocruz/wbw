@@ -10,12 +10,15 @@ const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
   { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#d4a24c' },
   { id: 'doces', label: 'Doces', icon: '🍰', cor: '#e8c77a' },
-  { id: 'gelo', label: 'Gelo', icon: '🧊', cor: '#9fb8a8' },
-  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#b07a5a' },
+  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#9fb8a8' },
 ]
+// 'gelo' era uma categoria à parte; agora é tudo Outros. Os itens e as faltas
+// que já estão guardados com 'gelo' continuam a aparecer, aqui.
+const ALIAS = { gelo: 'outros' }
 // Nunca devolver undefined: uma categoria desconhecida (ex.: 'outros' vindo da base de dados)
 // fazia rebentar o separador todo ao ler catDe(x).id
-const catDe = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1]
+const catDe = (id) => CATS.find((c) => c.id === (ALIAS[id] || id)) || CATS[CATS.length - 1]
+const daCat = (lista, id) => lista.filter((x) => catDe(x.category).id === id)
 
 // Palavras "a sério" de um texto, sem acentos nem números (para apanhar repetidos)
 const VAZIAS = ['garrafa', 'garrafas', 'pacote', 'pacotes', 'caixa', 'caixas', 'litro', 'litros', 'saco', 'sacos', 'para', 'com', 'umas', 'uns', 'muito', 'muitos']
@@ -99,7 +102,7 @@ export default function Lista({ name }) {
 
       <div className="cats-resumo">
         {CATS.map((c) => {
-          const n = items.filter((i) => i.category === c.id).length
+          const n = daCat(items, c.id).length
           return (
             <div key={c.id} className={`cat-tile ${n ? '' : 'vazia'}`} style={{ '--cor': c.cor }}>
               <span><Ic n={`cat-${c.id}`} /></span>
@@ -167,7 +170,7 @@ export default function Lista({ name }) {
       </form>
 
       {CATS.map((c) => {
-        const rows = items.filter((i) => i.category === c.id)
+        const rows = daCat(items, c.id)
         if (!rows.length) return null
         return (
           <div key={c.id} className="cat" style={{ '--cor': c.cor }}>
