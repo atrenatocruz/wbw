@@ -249,19 +249,42 @@ export async function votar(votacao_id, eleitor, alvo) {
 
 // Prémios da noite
 export async function premios() {
-  const [v, f] = await Promise.all([
+  // A coluna revelados pode ainda não existir (migração por correr): nesse caso
+  // a app continua a funcionar, só que cada telemóvel revela por si.
+  const [f, v] = await Promise.all([
+    sb.from('premios_fase').select('fase, revelados').eq('id', 1).single(),
     sb.from('premios_votos').select('categoria, eleitor, alvo'),
-    sb.from('premios_fase').select('fase').eq('id', 1).single(),
   ])
-  return { votos: v.data || [], fase: f.data?.fase || 'auto' }
+  let fase = f.data
+  if (f.error) {
+    const so = await sb.from('premios_fase').select('fase').eq('id', 1).single()
+    fase = so.data
+  }
+  return { votos: v.data || [], fase: fase?.fase || 'auto', revelados: fase?.revelados || 0 }
 }
 export async function votarPremio(categoria, eleitor, alvo) {
   const { error } = await sb.from('premios_votos').upsert({ categoria, eleitor, alvo })
   if (error) throw error
 }
-export async function mudarFasePremios(fase) {
-  const { error } = await sb.from('premios_fase').update({ fase }).eq('id', 1)
+// Só a fase, para o cartão dos Jogos não ir buscar os votos todos
+export async function fasePremiosAtual() {
+  const { data } = await sb.from('premios_fase').select('fase').eq('id', 1).single()
+  return data?.fase || 'auto'
+}
+// Revela o prémio seguinte para todos os telemóveis
+export async function revelarPremio() {
+  const { data, error } = await sb.rpc('revelar_premio')
   if (error) throw error
+  return typeof data === 'number' ? data : 0
+}
+export async function mudarFasePremios(fase) {
+  // Ao sair da fase revelada, a contagem volta a zero
+  const patch = fase === 'revelada' ? { fase } : { fase, revelados: 0 }
+  const { error } = await sb.from('premios_fase').update(patch).eq('id', 1)
+  if (!error) return
+  if (!patch.revelados) throw error
+  const r = await sb.from('premios_fase').update({ fase }).eq('id', 1)
+  if (r.error) throw r.error
 }
 
 // Super admin escondido: não entra em listas nem aparece a ninguém

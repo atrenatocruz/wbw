@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { JOGOS } from './jogos.js'
 import { CARTAS } from './cartas.js'
 import { Confetti } from './Lista.jsx'
@@ -11,7 +11,7 @@ import PhotoRoulette from './PhotoRoulette.jsx'
 import Infiltrado from './Infiltrado.jsx'
 import Bingo from './Bingo.jsx'
 import Premios, { fasePremios } from './Premios.jsx'
-import { online } from './store.js'
+import { fasePremiosAtual, online, subscribe } from './store.js'
 import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
 
@@ -31,7 +31,15 @@ export default function Jogos({ name }) {
   const [inf, setInf] = useState(false)
   const [bingo, setBingo] = useState(false)
   const [premios, setPremios] = useState(() => new URLSearchParams(location.search).has('premios'))
-  const faseP = fasePremios('auto')
+  // A fase que o anfitrião forçar também conta (antes só se olhava para a hora)
+  const [faseForcada, setFaseForcada] = useState('auto')
+  useEffect(() => {
+    if (!online) return
+    const load = () => fasePremiosAtual().then(setFaseForcada).catch(() => {})
+    load()
+    return subscribe(load, 'premios_fase')
+  }, [])
+  const faseP = fasePremios(faseForcada)
 
   // Slot machine: troca de jogo cada vez mais devagar até parar
   const sortear = () => {
