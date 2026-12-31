@@ -49,6 +49,14 @@ export default function Infiltrado({ name, onClose }) {
   const mando = !!p && (!p.dono || p.dono === name)
   const eu = p?.meu // só o que é meu: a minha palavra, o meu voto, se estou vivo
 
+  // Recomeça com a mesma malta: sala nova com todos lá dentro e os papéis sorteados logo.
+  // O par de palavras é escolhido no servidor, por isso nunca repete o da partida anterior.
+  const novaPalavra = async () => {
+    const nomes = p.jogadores.map((j) => j.name)
+    const nova = await infNova(p, name, nomes)
+    await infComecar({ id: nova }, name)
+  }
+
   let corpo
   if (p === undefined) corpo = <Esqueleto n={4} />
   else if (!p) corpo = (
@@ -79,6 +87,10 @@ export default function Infiltrado({ name, onClose }) {
       </div>
       <div className="pr-corpo">
         {corpo}
+        {/* Recomeçar a meio com outra palavra, sem perder ninguém */}
+        {p && !['sala', 'fim'].includes(p.estado) && (p.dono === name || eAnfitriao()) && (
+          <button className="ghost" onClick={() => window.confirm('Nova palavra para todos, com os mesmos jogadores?') && fazer(novaPalavra)()}><Ic n="virar" /> Nova palavra para todos</button>
+        )}
         {/* Saída para quando alguém desaparece a meio: o dono ou um anfitrião */}
         {p && !['sala', 'fim'].includes(p.estado) && (p.dono === name || eAnfitriao()) && (
           <button className="ghost" onClick={() => window.confirm('Acabar esta partida e abrir uma sala nova?') && fazer(() => infNova(p, name))()}>Acabar a partida</button>
@@ -270,7 +282,10 @@ function Fim({ p, name, mando, fazer }) {
         ))}
       </ul>
       <div className="inf-acoes">
-        {mando && <button className="cta" onClick={fazer(() => infNova(p, name, nomes))}><Ic n="play" /> Jogar outra vez</button>}
+        {mando && <button className="cta" onClick={fazer(async () => {
+          const nova = await infNova(p, name, nomes)
+          await infComecar({ id: nova }, name)
+        })}><Ic n="play" /> Jogar outra vez</button>}
         {!mando && <p className="sub inf-centro">À espera que {p.dono} comece outra.</p>}
         {(mando || eAnfitriao()) && <button className="ghost" onClick={fazer(() => infNova(p, name))}>Nova sala</button>}
       </div>
