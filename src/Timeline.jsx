@@ -27,6 +27,7 @@ export default function Timeline({ name }) {
   const [aEnviar, setAEnviar] = useState(0)
   const [erro, setErro] = useState('')
   const [naFila, setNaFila] = useState(0)
+  const [falhou, setFalhou] = useState(0)
   const [mostrar, setMostrar] = useState(LOTE)
   const fundo = useRef(null)
   const [recap, setRecap] = useState(() => new URLSearchParams(location.search).has('recap') && recapAberto())
@@ -40,9 +41,11 @@ export default function Timeline({ name }) {
     const a = subscribe(load, 'photos')
     const b = subscribe(loadReacoes, 'reactions')
     const f = (e) => setNaFila(e.detail)
+    const g = (e) => setFalhou((n) => n + e.detail)
     window.addEventListener('wbw-fila', f)
+    window.addEventListener('wbw-fila-falhou', g)
     contarFila()
-    return () => { a(); b(); window.removeEventListener('wbw-fila', f) }
+    return () => { a(); b(); window.removeEventListener('wbw-fila', f); window.removeEventListener('wbw-fila-falhou', g) }
   }, [])
 
   // Carrega mais fotos quando chegas perto do fim do feed
@@ -117,6 +120,9 @@ export default function Timeline({ name }) {
       {erro && <p className="erro">{erro}</p>}
       {naFila > 0 && (
         <p className="fila-aviso"><Ic n="relogio" /> {naFila} {naFila === 1 ? 'foto tua à espera' : 'fotos tuas à espera'} de rede. Enviam sozinhas.</p>
+      )}
+      {falhou > 0 && (
+        <p className="erro">{falhou} {falhou === 1 ? 'foto não deu' : 'fotos não deram'} para enviar (ficheiro grande de mais ou sem permissão). Tenta outra vez com outra foto.</p>
       )}
 
       {fotos === null && <><Esqueleto tipo="post" /><Esqueleto tipo="post" /></>}

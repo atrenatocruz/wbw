@@ -11,6 +11,7 @@ import Countdown from './Contagem.jsx'
 import Entrada from './Entrada.jsx'
 import MeiaNoite from './MeiaNoite.jsx'
 import { entrar, processarFila, subscribe } from './store.js'
+import { eAnfitriao, sairAnfitriao } from './anfitriao.js'
 import Ic from './Ic.jsx'
 
 // Ícones de linha (estilo apps atuais), desenhados à mão em SVG
@@ -90,6 +91,7 @@ function useMenuMini(tab) {
 
 export default function App() {
   const [name, setName] = useState(() => localStorage.getItem('wbw-name') || '')
+  const [host, setHost] = useState(() => eAnfitriao())
   const [tab, setTab] = useState(() => {
     const q = new URLSearchParams(location.search)
     return q.has('recap') || q.has('timeline') ? 'timeline' : q.has('premios') ? 'jogos' : 'lista'
@@ -169,7 +171,17 @@ export default function App() {
           onClick={() => { if (confirm(`Estás como ${name}. Mudar de nome?`)) { localStorage.removeItem('wbw-name'); setName('') } }}
         >
           {name.trim()[0]?.toUpperCase()}
-          {localStorage.getItem('wbw-host') === '1' && <span className="me-coroa" title="Modo anfitrião"><Ic n="coroa" /></span>}
+          {host && (
+            <span
+              className="me-coroa"
+              title="Modo anfitrião (toca para sair)"
+              role="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                if (confirm('Sair do modo anfitrião?')) { sairAnfitriao(); setHost(false) }
+              }}
+            ><Ic n="coroa" /></span>
+          )}
         </button>
       </header>
       <main key={tab} className={`troca ${dir}`}>

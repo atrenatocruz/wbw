@@ -263,6 +263,7 @@ export default function Foto({ name, desafio, onDesafioFeito, onSair }) {
               {aviso.tipo === 'espera' && <><b>A enviar para a timeline…</b><i className="camara-aviso-barra" style={{ animationDuration: `${ESPERA}ms` }} /></>}
               {aviso.tipo === 'enviada' && <b><Ic n="check" linha /> Na timeline</b>}
               {aviso.tipo === 'na-fila' && <b><Ic n="relogio" linha /> Envia quando houver rede</b>}
+              {aviso.tipo === 'falhou' && <b>Não deu para enviar. Tenta outra vez.</b>}
               {aviso.tipo === 'anulada' && <b>Foto anulada</b>}
               {aviso.tipo === 'galeria' && <b>A enviar {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'}…</b>}
               {aviso.tipo === 'galeria-ok' && <b><Ic n="check" linha /> {aviso.n} {aviso.n === 1 ? 'foto' : 'fotos'} na timeline</b>}

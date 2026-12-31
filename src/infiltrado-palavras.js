@@ -1,3 +1,5 @@
+// Já não é usado pela app: os pares passaram para a tabela inf_pares
+// (supabase/migrations/20261228_02_infiltrado_rpc.sql). Fica aqui como referência.
 // Pares de palavras para o Infiltrado: parecidas o suficiente para confundir
 export const PARES = [
   // Comida e bebida

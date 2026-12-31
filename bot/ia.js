@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema'
 import { JOGOS } from '../src/jogos.js'
 import { APP, PLAYLIST } from './dados.js'
-import { porLevar } from './comandos.js'
+import { eDe, porLevar } from './comandos.js'
 
 const MODELO = 'claude-haiku-5-5'
 
@@ -100,7 +100,7 @@ export function criarIA(dados, client = new Anthropic({ timeout: 60_000 })) {
       const contexto = {
         agora: agora.toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'full', timeStyle: 'short' }),
         festa: { dia: '31 de dezembro de 2026', hora: info.hora || 'por definir', morada: info.morada || 'por definir', notas: info.notas || '' },
-        quem_traz: Object.fromEntries([['comida', 'comida'], ['bebidas', 'bebida'], ['doces', 'doces'], ['gelo_e_outros', 'gelo']].map(([t, c]) => [t, items.filter((i) => i.category === c).map((i) => `${i.name}: ${i.item}`)])),
+        quem_traz: Object.fromEntries([['comida', 'comida'], ['bebidas', 'bebida'], ['doces', 'doces'], ['gelo_e_outros', 'gelo']].map(([t, c]) => [t, items.filter((i) => eDe(i, c)).map((i) => `${i.name}: ${i.item}`)])),
         ainda_falta: porLevar(needs, items).map((n) => n.item),
         jogos_na_app: JOGOS.map((j) => `${j.nome}: ${j.resumo}`),
         playlist: PLAYLIST,

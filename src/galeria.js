@@ -28,7 +28,7 @@ export async function enviarDaGaleria(files, name, onFalta) {
   let falta = files.length
   for (const f of files) {
     try {
-      await addPhoto(await shrink(f), name, await takenAt(f))
+      if (await addPhoto(await shrink(f), name, await takenAt(f)) === 'falhou') falhas++
     } catch {
       falhas++
     }

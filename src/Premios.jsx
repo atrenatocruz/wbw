@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Confetti } from './Lista.jsx'
-import { listNames, mudarFasePremios, premios, subscribe, votarPremio } from './store.js'
+import { listNames, mudarFasePremios, premios, revelarPremio, subscribe, votarPremio } from './store.js'
 import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Emoji from './Emoji.jsx'
+import { eAnfitriao } from './anfitriao.js'
 
 export const CATEGORIAS = [
   { id: 'visual', icon: '👗', nome: 'Melhor visual' },
@@ -30,10 +31,10 @@ export default function Premios({ name, onClose }) {
   const [dados, setDados] = useState(null)
   const [nomes, setNomes] = useState([])
   const [passo, setPasso] = useState(0)
-  const [revelados, setRevelados] = useState(0)
+  const [aRevelar, setARevelar] = useState(false)
   const [festa, setFesta] = useState(0)
   const [erro, setErro] = useState('')
-  const host = localStorage.getItem('wbw-host') === '1'
+  const host = eAnfitriao()
 
   const carregar = () => premios().then(setDados).catch(() => setErro('Sem ligação.'))
   useEffect(() => {
@@ -46,6 +47,8 @@ export default function Premios({ name, onClose }) {
   }, [])
 
   const fase = dados ? fasePremios(dados.fase) : null
+  // Quantos prémios já foram revelados: está na base de dados, por isso é igual em todos os telemóveis
+  const revelados = dados?.revelados || 0
   const todos = [...new Set([name, ...nomes].map((n) => n.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b))
   const meu = (c) => dados?.votos.find((v) => v.categoria === c && v.eleitor === name)?.alvo
   const eleitores = new Set(dados?.votos.map((v) => v.eleitor)).size
@@ -63,7 +66,15 @@ export default function Premios({ name, onClose }) {
     const max = Math.max(0, ...Object.values(n))
     return { nomes: Object.keys(n).filter((k) => n[k] === max), votos: max }
   }
-  const revelar = () => { setRevelados((r) => r + 1); setFesta(Date.now()); navigator.vibrate?.(200) }
+  const revelar = async () => {
+    if (aRevelar) return
+    setARevelar(true)
+    setFesta(Date.now())
+    navigator.vibrate?.(200)
+    try { await revelarPremio() } catch { /* sem a migração: cada um revela por si */ }
+    await carregar()
+    setARevelar(false)
+  }
 
   const forcar = (f) => mudarFasePremios(f).then(carregar).catch(() => setErro('Não deu.'))
   const cat = CATEGORIAS[passo]
@@ -134,7 +145,7 @@ export default function Premios({ name, onClose }) {
               )
             })}
             {revelados < CATEGORIAS.length ? (
-              <button className="cta premios-revelar" onClick={revelar}>
+              <button className="cta premios-revelar" onClick={revelar} disabled={aRevelar}>
                 <Ic n="trofeu" /> Revelar: <Emoji e={CATEGORIAS[revelados].icon} /> {CATEGORIAS[revelados].nome}
               </button>
             ) : <p className="votacao-dica">Parabéns aos vencedores 🎉</p>}

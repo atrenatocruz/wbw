@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { infAbrirVoto, infAdivinhar, infComecar, infEntrar, infNova, infPartida, infSair, infVotar, subscribe } from './store.js'
-import { PARES } from './infiltrado-palavras.js'
 import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
 import { Esqueleto } from './Estados.jsx'
@@ -28,11 +27,14 @@ function Avatar({ name, fora }) {
 export default function Infiltrado({ name, onClose }) {
   const [p, setP] = useState(undefined)
   const [erro, setErro] = useState('')
-  const carregar = () => infPartida().then(setP).catch(() => setErro('Sem ligação.'))
+  const carregar = () => infPartida(name).then(setP).catch((e) => setErro(
+    e?.message === 'sem-migracao' ? 'Falta correr a migração do Infiltrado no Supabase.' : 'Sem ligação.',
+  ))
   useEffect(() => {
     carregar()
     document.body.style.overflow = 'hidden'
-    const subs = ['inf_partidas', 'inf_jogadores', 'inf_votos'].map((t) => subscribe(carregar, t))
+    // O tempo real vem de um contador: as tabelas do jogo já não são legíveis
+    const subs = [subscribe(carregar, 'inf_ticks')]
     return () => { subs.forEach((f) => f()); document.body.style.overflow = '' }
   }, [])
 
@@ -42,7 +44,7 @@ export default function Infiltrado({ name, onClose }) {
     try { await fn() } catch { setErro('Não deu. Tenta outra vez.') }
     carregar()
   }
-  const eu = p?.jogadores.find((j) => j.name === name)
+  const eu = p?.meu // só o que é meu: a minha palavra, o meu voto, se estou vivo
 
   let corpo
   if (p === undefined) corpo = <Esqueleto n={4} />
@@ -82,7 +84,7 @@ export default function Infiltrado({ name, onClose }) {
 
 function Sala({ p, name, eu, fazer }) {
   const n = p.jogadores.length
-  const comecar = () => infComecar(p, PARES[Math.floor(Math.random() * PARES.length)])
+  const comecar = () => infComecar(p) // os papéis e as palavras são sorteados no servidor
   return (
     <>
       <div className="inf-hero">
@@ -127,7 +129,7 @@ function Palavra({ p, eu }) {
     return () => clearTimeout(t)
   }, [ver])
   const white = eu.papel === 'white'
-  const txt = white ? 'Mr. White' : eu.papel === 'infiltrado' ? p.infiltrado : p.civil
+  const txt = white ? 'Mr. White' : eu.palavra
   return (
     <button className={`inf-palavra ${ver ? 'on' : ''}`} onClick={() => setVer(!ver)} aria-live="polite">
       {ver ? (
@@ -150,10 +152,11 @@ function Palavra({ p, eu }) {
 
 function Jogo({ p, name, eu, fazer }) {
   const vivos = p.jogadores.filter((j) => j.vivo)
-  const meuVoto = p.votos.find((v) => v.eleitor === name)
+  const votantes = p.votantes || [] // quem já votou (não em quem)
+  const meuVoto = p.meu?.voto || null
   const [palpite, setPalpite] = useState('')
   const fora = p.jogadores.find((j) => j.name === p.ultimo)
-  const faltam = vivos.filter((j) => !p.votos.some((v) => v.eleitor === j.name)).map((j) => j.name)
+  const faltam = vivos.filter((j) => !votantes.includes(j.name)).map((j) => j.name)
 
   return (
     <>
@@ -186,17 +189,17 @@ function Jogo({ p, name, eu, fazer }) {
             ))}
           </ol>
           <p className="sub">Uma palavra ou frase sobre a tua palavra, sem a dizer.</p>
-          {eu.vivo && <button className="cta inf-fixo" onClick={fazer(() => infAbrirVoto(p))}><Ic n="voto" /> Todos falaram: votar</button>}
+          {eu.vivo && <button className="cta inf-fixo" onClick={fazer(() => infAbrirVoto(p, name))}><Ic n="voto" /> Todos falaram: votar</button>}
         </>
       )}
 
       {p.estado === 'voto' && (
         <>
           <h3 className="pr-titulo">Quem é o infiltrado?</h3>
-          <div className="inf-barra"><i style={{ width: `${(p.votos.length / vivos.length) * 100}%` }} /></div>
-          <p className="sub">{p.votos.length} de {vivos.length} votaram{faltam.length > 0 && faltam.length <= 4 ? ` · falta ${faltam.join(', ')}` : ''}</p>
+          <div className="inf-barra"><i style={{ width: `${(votantes.length / vivos.length) * 100}%` }} /></div>
+          <p className="sub">{votantes.length} de {vivos.length} votaram{faltam.length > 0 && faltam.length <= 4 ? ` · falta ${faltam.join(', ')}` : ''}</p>
           {!eu.vivo ? null
-            : meuVoto ? <div className="inf-aviso"><Ic n="check" /> Votaste em <b>{meuVoto.alvo}</b>. À espera dos outros.</div>
+            : meuVoto ? <div className="inf-aviso"><Ic n="check" /> Votaste em <b>{meuVoto}</b>. À espera dos outros.</div>
             : (
               <div className="inf-votos">
                 {vivos.filter((j) => j.name !== name).map((j) => (
@@ -211,7 +214,7 @@ function Jogo({ p, name, eu, fazer }) {
 
       {p.estado === 'white' && (
         p.ultimo === name ? (
-          <form className="inf-adivinha" onSubmit={(e) => { e.preventDefault(); if (palpite.trim()) fazer(() => infAdivinhar(p, palpite.trim()))() }}>
+          <form className="inf-adivinha" onSubmit={(e) => { e.preventDefault(); if (palpite.trim()) fazer(() => infAdivinhar(p, name, palpite.trim()))() }}>
             <Emoji e="🎩" className="inf-hero-ic" />
             <h3 className="pr-titulo">Apanhado. Última hipótese</h3>
             <p className="sub">Qual é a palavra dos civis? Se acertares, ganhas.</p>

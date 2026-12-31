@@ -79,13 +79,23 @@ export function photoUrl(path) {
 // Miniatura pequena para a grelha da timeline
 async function miniatura(blob) {
   const img = await createImageBitmap(blob)
-  const s = 400 / img.width
+  const s = Math.min(1, 400 / img.width)
   const c = document.createElement('canvas')
-  c.width = 400
+  c.width = Math.round(img.width * s)
   c.height = Math.round(img.height * s)
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
   return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.7))
 }
+
+// Erro que não vale a pena repetir: o ficheiro é grande de mais, a base recusou, etc.
+// Sem isto, uma foto que falha sempre ficava à frente da fila para sempre.
+// O armazenamento manda o estado em texto ('413'); a tabela só manda o código do
+// Postgres (22 e 23: dados recusados, 42: sem permissão).
+const permanente = (e) => {
+  const st = Number(e?.statusCode) || e?.status
+  return (st >= 400 && st < 500 && st !== 408 && st !== 429) || /^(22|23|42)...$/.test(e?.code || '')
+}
+const MAX_TENTATIVAS = 6
 
 // Envia uma foto. O id torna o envio repetível sem duplicar (útil para a fila)
 async function subirFoto({ id, blob, name, takenAt, desafio }) {
@@ -94,7 +104,8 @@ async function subirFoto({ id, blob, name, takenAt, desafio }) {
   const opts = { contentType: 'image/jpeg', upsert: true }
   const [a, b] = await Promise.all([
     sb.storage.from('fotos').upload(path, blob, opts),
-    miniatura(blob).then((t) => sb.storage.from('fotos').upload(thumb, t, opts)),
+    // A miniatura é um extra: se falhar, a foto sobe na mesma
+    miniatura(blob).then((t) => sb.storage.from('fotos').upload(thumb, t, opts)).catch(() => ({ error: true })),
   ])
   if (a.error) throw a.error
   const { error } = await sb.from('photos').upsert(
@@ -125,15 +136,17 @@ const avisarFila = async () => {
   window.dispatchEvent(new CustomEvent('wbw-fila', { detail: n }))
   return n
 }
+const avisarFalhadas = (n) => window.dispatchEvent(new CustomEvent('wbw-fila-falhou', { detail: n }))
 export const contarFila = avisarFila
 
-// Devolve 'enviada' ou 'na-fila'
+// Devolve 'enviada', 'na-fila' ou 'falhou' (esta não vale a pena repetir)
 export async function addPhoto(blob, name, takenAt, desafio = null) {
-  const item = { id: crypto.randomUUID(), blob, name, takenAt: takenAt.toISOString(), desafio }
+  const item = { id: crypto.randomUUID(), blob, name, takenAt: takenAt.toISOString(), desafio, tentativas: 0 }
   try {
     await subirFoto(item)
     return 'enviada'
-  } catch {
+  } catch (e) {
+    if (permanente(e)) return 'falhou'
     await fila('readwrite', (s) => s.put(item))
     avisarFila()
     return 'na-fila'
@@ -146,12 +159,25 @@ export async function processarFila() {
   aProcessar = true
   try {
     const itens = await fila('readonly', (s) => s.getAll())
+    let desistiram = 0
     for (const item of itens || []) {
       try {
         await subirFoto(item)
         await fila('readwrite', (s) => s.delete(item.id))
-      } catch { break } // sem rede: tenta mais tarde
+      } catch (e) {
+        // Problema do próprio ficheiro: conta a tentativa e segue para a próxima,
+        // em vez de deixar a fila parada nesta foto para sempre.
+        if (!permanente(e)) break // rede ou servidor em baixo: tenta mais tarde
+        const tentativas = (item.tentativas || 0) + 1
+        if (tentativas >= MAX_TENTATIVAS) {
+          await fila('readwrite', (s) => s.delete(item.id))
+          desistiram++
+        } else {
+          await fila('readwrite', (s) => s.put({ ...item, tentativas }))
+        }
+      }
     }
+    if (desistiram) avisarFalhadas(desistiram)
   } finally {
     aProcessar = false
     avisarFila()
@@ -225,19 +251,42 @@ export async function votar(votacao_id, eleitor, alvo) {
 
 // Prémios da noite
 export async function premios() {
-  const [v, f] = await Promise.all([
+  // A coluna revelados pode ainda não existir (migração por correr): nesse caso
+  // a app continua a funcionar, só que cada telemóvel revela por si.
+  const [f, v] = await Promise.all([
+    sb.from('premios_fase').select('fase, revelados').eq('id', 1).single(),
     sb.from('premios_votos').select('categoria, eleitor, alvo'),
-    sb.from('premios_fase').select('fase').eq('id', 1).single(),
   ])
-  return { votos: v.data || [], fase: f.data?.fase || 'auto' }
+  let fase = f.data
+  if (f.error) {
+    const so = await sb.from('premios_fase').select('fase').eq('id', 1).single()
+    fase = so.data
+  }
+  return { votos: v.data || [], fase: fase?.fase || 'auto', revelados: fase?.revelados || 0 }
 }
 export async function votarPremio(categoria, eleitor, alvo) {
   const { error } = await sb.from('premios_votos').upsert({ categoria, eleitor, alvo })
   if (error) throw error
 }
-export async function mudarFasePremios(fase) {
-  const { error } = await sb.from('premios_fase').update({ fase }).eq('id', 1)
+// Só a fase, para o cartão dos Jogos não ir buscar os votos todos
+export async function fasePremiosAtual() {
+  const { data } = await sb.from('premios_fase').select('fase').eq('id', 1).single()
+  return data?.fase || 'auto'
+}
+// Revela o prémio seguinte para todos os telemóveis
+export async function revelarPremio() {
+  const { data, error } = await sb.rpc('revelar_premio')
   if (error) throw error
+  return typeof data === 'number' ? data : 0
+}
+export async function mudarFasePremios(fase) {
+  // Ao sair da fase revelada, a contagem volta a zero
+  const patch = fase === 'revelada' ? { fase } : { fase, revelados: 0 }
+  const { error } = await sb.from('premios_fase').update(patch).eq('id', 1)
+  if (!error) return
+  if (!patch.revelados) throw error
+  const r = await sb.from('premios_fase').update({ fase }).eq('id', 1)
+  if (r.error) throw r.error
 }
 
 // Super admin escondido: não entra em listas nem aparece a ninguém
@@ -318,108 +367,52 @@ export async function prPalpite(row) {
 }
 
 // ===== Infiltrado =====
-// Partida atual (a mais recente), com jogadores e votos da ronda
-export async function infPartida() {
-  const { data } = await sb.from('inf_partidas').select('*').order('created_at', { ascending: false }).limit(1)
-  const p = data?.[0]
-  if (!p) return null
-  const [j, v] = await Promise.all([
-    sb.from('inf_jogadores').select('name, papel, vivo, created_at').eq('partida_id', p.id).order('created_at'),
-    sb.from('inf_votos').select('eleitor, alvo').eq('partida_id', p.id).eq('ronda', p.ronda),
-  ])
-  return { ...p, jogadores: j.data || [], votos: v.data || [] }
+// As palavras, os papéis e os votos deixaram de ir para o telemóvel de todos:
+// o estado vem de uma função (supabase/migrations/20261228_02_infiltrado_rpc.sql)
+// que devolve só o que é de quem pergunta. Sem essa migração o jogo não abre -
+// e diz porquê, em vez de ficar a fingir que é falta de rede.
+const semMigracao = (e) => {
+  const falta = e?.code === 'PGRST202' || /could not find the function/i.test(e?.message || '')
+  return falta ? new Error('sem-migracao') : e
 }
+
+export async function infPartida(name) {
+  const { data, error } = await sb.rpc('inf_estado', { p_name: name })
+  if (error) throw semMigracao(error)
+  return data || null
+}
+// Cria uma sala nova (apaga a anterior, se houver) e, se quiseres, leva os jogadores
 export async function infNova(antiga, manter = []) {
-  if (antiga) await sb.from('inf_partidas').delete().eq('id', antiga.id)
-  const { data, error } = await sb.from('inf_partidas').insert({}).select().single()
-  if (error) throw error
-  if (manter.length) await sb.from('inf_jogadores').insert(manter.map((name) => ({ partida_id: data.id, name })))
+  const { data, error } = await sb.rpc('inf_nova', { p_antiga: antiga?.id || null, p_manter: manter })
+  if (error) throw semMigracao(error)
+  return data
 }
 export async function infEntrar(p, name) {
-  const { error } = await sb.from('inf_jogadores').insert({ partida_id: p.id, name })
-  if (error && error.code !== '23505') throw error
+  const { error } = await sb.rpc('inf_entrar', { p_partida: p.id, p_name: name })
+  if (error) throw semMigracao(error)
 }
 export async function infSair(p, name) {
-  await sb.from('inf_jogadores').delete().eq('partida_id', p.id).eq('name', name)
+  const { error } = await sb.rpc('inf_sair', { p_partida: p.id, p_name: name })
+  if (error) throw semMigracao(error)
 }
-// Começa: sorteia papéis, o par de palavras e a ordem das pistas
-export async function infComecar(p, par) {
-  const nomes = baralhar(p.jogadores.map((j) => j.name))
-  const n = nomes.length
-  const nInf = n <= 6 ? 1 : n <= 11 ? 2 : 3
-  const nWhite = n >= 5 ? 1 : 0
-  const papel = (i) => (i < nInf ? 'infiltrado' : i < nInf + nWhite ? 'white' : 'civil')
-  const [civil, infiltrado] = Math.random() < 0.5 ? par : [par[1], par[0]]
-  const { data } = await sb.from('inf_partidas')
-    .update({ estado: 'jogo', ronda: 1, civil, infiltrado, ordem: infOrdem(nomes.map((name, i) => ({ name, papel: papel(i) }))), ultimo: null, aviso: null })
-    .eq('id', p.id).eq('estado', 'sala').select()
-  if (!data?.length) return
-  await Promise.all(nomes.map((name, i) => sb.from('inf_jogadores').update({ papel: papel(i), vivo: true }).eq('partida_id', p.id).eq('name', name)))
+// Sorteia papéis, par de palavras e ordem das pistas (tudo no servidor)
+export async function infComecar(p) {
+  const { error } = await sb.rpc('inf_comecar', { p_partida: p.id })
+  if (error) throw semMigracao(error)
 }
-function baralhar(a) {
-  const b = [...a]
-  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] }
-  return b
+export async function infAbrirVoto(p, name) {
+  const { error } = await sb.rpc('inf_abrir_voto', { p_partida: p.id, p_name: name })
+  if (error) throw semMigracao(error)
 }
-// Ordem das pistas: só quem está em jogo, e o Mr. White nunca começa
-function infOrdem(vivos) {
-  const o = baralhar(vivos)
-  const i = o.findIndex((j) => j.papel !== 'white')
-  if (i > 0) o.unshift(o.splice(i, 1)[0])
-  return o.map((j) => j.name)
-}
-export async function infAbrirVoto(p) {
-  await sb.from('inf_partidas').update({ estado: 'voto', aviso: null }).eq('id', p.id).eq('estado', 'jogo').eq('ronda', p.ronda)
-}
-// Quem ganha depois de alguém sair (null = continua)
-function infVencedor(jogadores) {
-  const vivos = jogadores.filter((j) => j.vivo)
-  const maus = vivos.filter((j) => j.papel !== 'civil')
-  if (!maus.length) return 'civis'
-  if (vivos.length - maus.length <= 1) return maus.some((j) => j.papel === 'infiltrado') ? 'infiltrados' : 'white'
-  return null
-}
-async function infProxima(p, jogadores, extra) {
-  const v = infVencedor(jogadores)
-  const upd = v
-    ? { estado: 'fim', vencedor: v, ...extra }
-    : { estado: 'jogo', ronda: p.ronda + 1, ordem: infOrdem(jogadores.filter((j) => j.vivo)), ...extra }
-  return upd
-}
-// Vota; quem fizer o último voto fecha a ronda
+// Vota; o servidor conta os votos e decide quem sai (o último voto fecha a ronda)
 export async function infVotar(p, eleitor, alvo) {
-  const { error } = await sb.from('inf_votos').insert({ partida_id: p.id, ronda: p.ronda, eleitor, alvo })
-  if (error && error.code !== '23505') throw error
-  const atual = await infPartida()
-  if (!atual || atual.id !== p.id || atual.estado !== 'voto' || atual.ronda !== p.ronda) return
-  const vivos = atual.jogadores.filter((j) => j.vivo)
-  if (atual.votos.length < vivos.length) return
-  const conta = {}
-  atual.votos.forEach((v) => { conta[v.alvo] = (conta[v.alvo] || 0) + 1 })
-  const max = Math.max(...Object.values(conta))
-  const topo = Object.keys(conta).filter((n) => conta[n] === max)
-  let upd
-  if (topo.length > 1) {
-    upd = { estado: 'jogo', ronda: p.ronda + 1, ultimo: null, aviso: topo.length > 3 ? 'Empate nos votos. Ninguém sai.' : `Empate entre ${topo.slice(0, -1).join(', ')} e ${topo.at(-1)}. Ninguém sai.`, ordem: infOrdem(vivos) }
-  } else {
-    const fora = topo[0]
-    const papel = atual.jogadores.find((j) => j.name === fora)?.papel
-    const depois = atual.jogadores.map((j) => (j.name === fora ? { ...j, vivo: false } : j))
-    upd = papel === 'white'
-      ? { estado: 'white', ultimo: fora, aviso: null }
-      : await infProxima(atual, depois, { ultimo: fora, aviso: null })
-  }
-  const { data } = await sb.from('inf_partidas').update(upd).eq('id', p.id).eq('estado', 'voto').eq('ronda', p.ronda).select()
-  if (data?.length && upd.ultimo) await sb.from('inf_jogadores').update({ vivo: false }).eq('partida_id', p.id).eq('name', upd.ultimo)
+  const { error } = await sb.rpc('inf_votar', { p_partida: p.id, p_eleitor: eleitor, p_alvo: alvo })
+  if (error) throw semMigracao(error)
 }
 // Mr. White expulso tenta adivinhar a palavra dos civis
-const limpo = (t) => (t || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '')
-export async function infAdivinhar(p, palpite) {
-  const acertou = limpo(palpite) === limpo(p.civil)
-  const upd = acertou
-    ? { estado: 'fim', vencedor: 'white', aviso: `O Mr. White adivinhou: ${p.civil}` }
-    : await infProxima(p, p.jogadores, { aviso: `O Mr. White disse "${palpite}" e falhou.` })
-  await sb.from('inf_partidas').update(upd).eq('id', p.id).eq('estado', 'white')
+export async function infAdivinhar(p, name, palpite) {
+  const { error } = await sb.rpc('inf_adivinhar', { p_partida: p.id, p_name: name, p_palpite: palpite })
+  if (error) throw semMigracao(error)
 }
 
 // Info da festa (uma linha)

@@ -4,17 +4,21 @@ import Ic from './Ic.jsx'
 import { Esqueleto, Vazio } from './Estados.jsx'
 import Avisos from './Avisos.jsx'
 import Info from './Info.jsx'
+import { eAnfitriao } from './anfitriao.js'
 
 const CATS = [
   { id: 'comida', label: 'Comida', icon: '🍕', cor: '#c8412b' },
   { id: 'bebida', label: 'Bebidas', icon: '🍾', cor: '#d4a24c' },
   { id: 'doces', label: 'Doces', icon: '🍰', cor: '#e8c77a' },
-  { id: 'gelo', label: 'Gelo e outros', icon: '🧊', cor: '#9fb8a8' },
+  { id: 'outros', label: 'Outros', icon: '🎉', cor: '#9fb8a8' },
 ]
-const catDe = (id) => CATS.find((c) => c.id === id) || CATS[4]
-
-// Modo anfitrião: abre a app uma vez com ?anfitriao no link
-if (new URLSearchParams(location.search).has('anfitriao')) localStorage.setItem('wbw-host', '1')
+// 'gelo' era uma categoria à parte; agora é tudo Outros. Os itens e as faltas
+// que já estão guardados com 'gelo' continuam a aparecer, aqui.
+const ALIAS = { gelo: 'outros' }
+// Nunca devolver undefined: uma categoria desconhecida (ex.: 'outros' vindo da base de dados)
+// fazia rebentar o separador todo ao ler catDe(x).id
+const catDe = (id) => CATS.find((c) => c.id === (ALIAS[id] || id)) || CATS[CATS.length - 1]
+const daCat = (lista, id) => lista.filter((x) => catDe(x.category).id === id)
 
 // Palavras "a sério" de um texto, sem acentos nem números (para apanhar repetidos)
 const VAZIAS = ['garrafa', 'garrafas', 'pacote', 'pacotes', 'caixa', 'caixas', 'litro', 'litros', 'saco', 'sacos', 'para', 'com', 'umas', 'uns', 'muito', 'muitos']
@@ -24,7 +28,7 @@ const palavras = (t) =>
 const parecido = (a, b) => palavras(a).some((x) => palavras(b).some((y) => x.slice(0, 4) === y.slice(0, 4) && (x.startsWith(y) || y.startsWith(x))))
 
 export default function Lista({ name }) {
-  const anfitriao = localStorage.getItem('wbw-host') === '1'
+  const anfitriao = eAnfitriao()
   const [itemsRaw, setItems] = useState(null) // null = ainda a carregar
   const items = itemsRaw || []
   const [needs, setNeeds] = useState([])
@@ -98,7 +102,7 @@ export default function Lista({ name }) {
 
       <div className="cats-resumo">
         {CATS.map((c) => {
-          const n = items.filter((i) => i.category === c.id).length
+          const n = daCat(items, c.id).length
           return (
             <div key={c.id} className={`cat-tile ${n ? '' : 'vazia'}`} style={{ '--cor': c.cor }}>
               <span><Ic n={`cat-${c.id}`} /></span>
@@ -166,7 +170,7 @@ export default function Lista({ name }) {
       </form>
 
       {CATS.map((c) => {
-        const rows = items.filter((i) => i.category === c.id)
+        const rows = daCat(items, c.id)
         if (!rows.length) return null
         return (
           <div key={c.id} className="cat" style={{ '--cor': c.cor }}>

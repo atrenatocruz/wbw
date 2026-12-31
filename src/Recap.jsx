@@ -3,10 +3,11 @@ import { listPessoas, listPhotos, listReactions, photoUrl, premios } from './sto
 import { CATEGORIAS, fasePremios } from './Premios.jsx'
 import Emoji from './Emoji.jsx'
 import Ic from './Ic.jsx'
+import { eAnfitriao } from './anfitriao.js'
 
 // O recap abre a todos no dia 1 às 10h (o anfitrião vê antes)
 export const RECAP = new Date(2027, 0, 1, 10)
-export const recapAberto = () => new Date() >= RECAP || localStorage.getItem('wbw-host') === '1'
+export const recapAberto = () => new Date() >= RECAP || eAnfitriao()
 
 const MEIA_NOITE = new Date(2027, 0, 1)
 const DURA = 5000

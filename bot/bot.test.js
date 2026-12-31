@@ -27,6 +27,11 @@ test('listas', async () => {
   assert.match(f, /Gelo/)
   assert.doesNotMatch(f, /Tostas/)
 })
+test('/outros mostra gelo e a categoria outros da app', async () => {
+  const d = falso()
+  await d.addItems([{ name: 'Zé', item: 'Gelo', category: 'gelo' }, { name: 'Rita', item: 'Colunas', category: 'outros' }])
+  assert.match(await cmd('/outros', d), /Gelo \(Zé\)\n• Colunas \(Rita\)/)
+})
 test('trago cobre a falta certa', async () => {
   const d = falso()
   assert.match(await cmd('/trago 2 sacos de gelo', d), /Menos uma coisa a faltar: Gelo/)
