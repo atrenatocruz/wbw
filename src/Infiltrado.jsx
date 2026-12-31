@@ -4,6 +4,7 @@ import Ic from './Ic.jsx'
 import Emoji from './Emoji.jsx'
 import { Esqueleto } from './Estados.jsx'
 import { Confetti } from './Lista.jsx'
+import { eAnfitriao } from './anfitriao.js'
 
 // Infiltrado: cada um vê a sua palavra no telemóvel, as pistas são em voz alta e o voto é secreto
 const MIN = 4
@@ -44,6 +45,8 @@ export default function Infiltrado({ name, onClose }) {
     try { await fn() } catch { setErro('Não deu. Tenta outra vez.') }
     carregar()
   }
+  // Só quem criou a sala avança; numa sala sem dono (app antiga) avança qualquer um
+  const mando = !!p && (!p.dono || p.dono === name)
   const eu = p?.meu // só o que é meu: a minha palavra, o meu voto, se estou vivo
 
   let corpo
@@ -52,18 +55,18 @@ export default function Infiltrado({ name, onClose }) {
     <div className="inf-hero">
       <Emoji e="🕵️" className="inf-hero-ic" />
       <p>Ainda não há partida.</p>
-      <button className="cta" onClick={fazer(() => infNova(null))}><Ic n="play" /> Criar sala</button>
+      <button className="cta" onClick={fazer(() => infNova(null, name))}><Ic n="play" /> Criar sala</button>
     </div>
   )
-  else if (p.estado === 'sala') corpo = <Sala p={p} name={name} eu={eu} fazer={fazer} />
-  else if (p.estado === 'fim') corpo = <Fim p={p} name={name} fazer={fazer} />
+  else if (p.estado === 'sala') corpo = <Sala p={p} name={name} eu={eu} mando={mando} fazer={fazer} />
+  else if (p.estado === 'fim') corpo = <Fim p={p} name={name} mando={mando} fazer={fazer} />
   else if (!eu) corpo = (
     <div className="inf-hero">
       <Emoji e="👀" className="inf-hero-ic" />
       <p>Há uma partida a decorrer.<br />Entras na próxima.</p>
     </div>
   )
-  else corpo = <Jogo p={p} name={name} eu={eu} fazer={fazer} />
+  else corpo = <Jogo p={p} name={name} eu={eu} mando={mando} fazer={fazer} />
 
   return (
     <div className="grande pr inf">
@@ -76,15 +79,19 @@ export default function Infiltrado({ name, onClose }) {
       </div>
       <div className="pr-corpo">
         {corpo}
+        {/* Saída para quando alguém desaparece a meio: o dono ou um anfitrião */}
+        {p && !['sala', 'fim'].includes(p.estado) && (p.dono === name || eAnfitriao()) && (
+          <button className="ghost" onClick={() => window.confirm('Acabar esta partida e abrir uma sala nova?') && fazer(() => infNova(p, name))()}>Acabar a partida</button>
+        )}
         {erro && <p className="erro">{erro}</p>}
       </div>
     </div>
   )
 }
 
-function Sala({ p, name, eu, fazer }) {
+function Sala({ p, name, eu, mando, fazer }) {
   const n = p.jogadores.length
-  const comecar = () => infComecar(p) // os papéis e as palavras são sorteados no servidor
+  const comecar = () => infComecar(p, name) // os papéis e as palavras são sorteados no servidor
   return (
     <>
       <div className="inf-hero">
@@ -102,7 +109,7 @@ function Sala({ p, name, eu, fazer }) {
         {p.jogadores.map((j) => (
           <div key={j.name} className={`inf-sala-j ${j.name === name ? 'eu' : ''}`}>
             <Avatar name={j.name} />
-            <span>{j.name}</span>
+            <span>{j.name}{j.name === p.dono && ' 👑'}</span>
           </div>
         ))}
         {Array.from({ length: Math.max(0, MIN - n) }, (_, i) => (
@@ -112,7 +119,8 @@ function Sala({ p, name, eu, fazer }) {
 
       <div className="inf-acoes">
         {!eu && <button className="cta" onClick={fazer(() => infEntrar(p, name))}><Ic n="play" /> Entrar na sala</button>}
-        {eu && n >= MIN && <button className="cta" onClick={fazer(comecar)}><Ic n="play" /> Começar com {n}</button>}
+        {eu && n >= MIN && !mando && <p className="sub inf-centro">À espera que {p.dono} comece.</p>}
+        {eu && n >= MIN && mando && <button className="cta" onClick={fazer(comecar)}><Ic n="play" /> Começar com {n}</button>}
         {eu && n < MIN && <p className="sub inf-centro">Faltam {MIN - n} para começar.</p>}
         {eu && <button className="ghost" onClick={fazer(() => infSair(p, name))}>Sair da sala</button>}
       </div>
@@ -150,7 +158,7 @@ function Palavra({ p, eu }) {
   )
 }
 
-function Jogo({ p, name, eu, fazer }) {
+function Jogo({ p, name, eu, mando, fazer }) {
   const vivos = p.jogadores.filter((j) => j.vivo)
   const votantes = p.votantes || [] // quem já votou (não em quem)
   const meuVoto = p.meu?.voto || null
@@ -189,7 +197,8 @@ function Jogo({ p, name, eu, fazer }) {
             ))}
           </ol>
           <p className="sub">Uma palavra ou frase sobre a tua palavra, sem a dizer.</p>
-          {eu.vivo && <button className="cta inf-fixo" onClick={fazer(() => infAbrirVoto(p, name))}><Ic n="voto" /> Todos falaram: votar</button>}
+          {!mando && <p className="sub inf-centro">Quando todos falarem, {p.dono} abre a votação.</p>}
+          {mando && (eu.vivo || p.dono) && <button className="cta inf-fixo" onClick={fazer(() => infAbrirVoto(p, name))}><Ic n="voto" /> Todos falaram: votar</button>}
         </>
       )}
 
@@ -232,7 +241,7 @@ function Jogo({ p, name, eu, fazer }) {
   )
 }
 
-function Fim({ p, name, fazer }) {
+function Fim({ p, name, mando, fazer }) {
   const v = VENCE[p.vencedor] || { t: 'Fim', e: '🎉' }
   const eu = p.jogadores.find((j) => j.name === name)
   const ganhei = eu && (p.vencedor === 'civis' ? eu.papel === 'civil' : p.vencedor === 'white' ? eu.papel === 'white' : eu.papel !== 'civil')
@@ -261,8 +270,9 @@ function Fim({ p, name, fazer }) {
         ))}
       </ul>
       <div className="inf-acoes">
-        <button className="cta" onClick={fazer(() => infNova(p, nomes))}><Ic n="play" /> Jogar outra vez</button>
-        <button className="ghost" onClick={fazer(() => infNova(p))}>Nova sala vazia</button>
+        {mando && <button className="cta" onClick={fazer(() => infNova(p, name, nomes))}><Ic n="play" /> Jogar outra vez</button>}
+        {!mando && <p className="sub inf-centro">À espera que {p.dono} comece outra.</p>}
+        {(mando || eAnfitriao()) && <button className="ghost" onClick={fazer(() => infNova(p, name))}>Nova sala</button>}
       </div>
     </>
   )

@@ -381,9 +381,10 @@ export async function infPartida(name) {
   if (error) throw semMigracao(error)
   return data || null
 }
-// Cria uma sala nova (apaga a anterior, se houver) e, se quiseres, leva os jogadores
-export async function infNova(antiga, manter = []) {
-  const { data, error } = await sb.rpc('inf_nova', { p_antiga: antiga?.id || null, p_manter: manter })
+// Cria uma sala nova (apaga a anterior, se houver) e, se quiseres, leva os jogadores.
+// Quem a cria fica dono: só ele começa e abre as votações
+export async function infNova(antiga, dono, manter = []) {
+  const { data, error } = await sb.rpc('inf_nova', { p_antiga: antiga?.id || null, p_manter: manter, p_dono: dono })
   if (error) throw semMigracao(error)
   return data
 }
@@ -396,8 +397,8 @@ export async function infSair(p, name) {
   if (error) throw semMigracao(error)
 }
 // Sorteia papéis, par de palavras e ordem das pistas (tudo no servidor)
-export async function infComecar(p) {
-  const { error } = await sb.rpc('inf_comecar', { p_partida: p.id })
+export async function infComecar(p, name) {
+  const { error } = await sb.rpc('inf_comecar', { p_partida: p.id, p_name: name })
   if (error) throw semMigracao(error)
 }
 export async function infAbrirVoto(p, name) {

@@ -18,6 +18,10 @@ Corre estes ficheiros no SQL Editor do Supabase, **por esta ordem**.
    `inf_partidas`, `inf_jogadores` e `inf_votos`; a partir daí as palavras, os papéis e os
    votos só saem pelas funções, e a app antiga deixaria de conseguir jogar.
 
+4. **`20261231_04_infiltrado_dono.sql`** — quem cria a sala é o único que avança as rondas,
+   mais pares de palavras e nenhum se repete até saírem todos. Corre depois da `02` e antes
+   de publicares; não depende da `03`.
+
 Nenhuma delas apaga dados. A `03` é a única que muda o que a app antiga consegue fazer.
 
 ## Testes
