@@ -53,8 +53,9 @@ export default function Infiltrado({ name, onClose }) {
   // O par de palavras é escolhido no servidor, por isso nunca repete o da partida anterior.
   const novaPalavra = async () => {
     const nomes = p.jogadores.map((j) => j.name)
-    const nova = await infNova(p, name, nomes)
-    await infComecar({ id: nova }, name)
+    const dono = p.dono || name // um anfitrião de fora não entra no jogo nem fica com a sala
+    const nova = await infNova(p, dono, nomes)
+    await infComecar({ id: nova }, dono)
   }
 
   let corpo
@@ -181,7 +182,7 @@ function Jogo({ p, name, eu, mando, fazer }) {
   return (
     <>
       {eu.vivo
-        ? <Palavra key={p.ronda} p={p} eu={eu} />
+        ? <Palavra key={`${p.id}-${p.ronda}`} p={p} eu={eu} />
         : <div className="inf-aviso fora"><Emoji e="👀" /> Foste expulso. Agora só assistes.</div>}
 
       {fora && p.estado === 'jogo' && (
